@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — Restaurante Sabor da Casa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<script src="data.js"></script>
+<script src="supabase-config.js"></script>
+<script src="backend.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; }
+  .login { max-width: 380px; margin: 80px auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,.1); text-align: center; }
+  .login h1 { font-size: 22px; }
+  .login p { color: #64748b; font-size: 13.5px; margin: 8px 0 18px; line-height: 1.5; }
+  .field { width: 100%; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 8px; }
+  .btn { border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; }
+  .btn-red { background: #e63946; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-outline { background: #fff; border: 1.5px solid #e2e8f0; color: #334155; }
+  .btn-block { width: 100%; padding: 13px; font-size: 15px; }
+  .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+  /* layout */
+  .topbar { background: #111827; color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 30; }
+  .topbar b { font-size: 17px; }
+  .topbar .sub { font-size: 12px; opacity: .7; }
+  .topbar .spacer { flex: 1; }
+  .topbar a { color: #fff; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.12); padding: 8px 12px; border-radius: 8px; text-decoration: none; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 14px 0; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 9px 15px; font-size: 13.5px; font-weight: 700; color: #475569; }
+  .tab.active { background: #e63946; border-color: #e63946; color: #fff; }
+  .wrap { padding: 14px; max-width: 1200px; margin: 0 auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card .lbl { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .card .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .card .sub2 { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  h2.sec { font-size: 18px; margin: 20px 0 10px; }
+  /* kanban */
+  .kanban { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+  .col { flex: none; width: 270px; background: #e2e8f0; border-radius: 12px; padding: 10px; }
+  .col h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: #475569; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .col h3 span { background: #fff; border-radius: 10px; padding: 1px 8px; }
+  .ocard { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); cursor: pointer; }
+  .ocard .o-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+  .ocard .o-sub { font-size: 12px; color: #64748b; margin-top: 3px; line-height: 1.5; }
+  .ocard .o-total { font-size: 14px; font-weight: 800; color: #166534; margin-top: 6px; }
+  .ocard .o-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .tag-delivery { background: #dbeafe; color: #1e40af; }
+  .tag-pickup { background: #fef3c7; color: #92400e; }
+  /* tabelas */
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); font-size: 13.5px; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  th { background: #f8fafc; font-size: 12px; text-transform: uppercase; color: #64748b; }
+  .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+  .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 24px; transition: .2s; }
+  .slider:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: #16a34a; }
+  .switch input:checked + .slider:before { transform: translateX(18px); }
+  /* modal */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.show { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 20px; }
+  .modal h2 { font-size: 18px; margin-bottom: 10px; }
+  label.lbl { font-size: 13px; font-weight: 700; color: #475569; display: block; margin-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hours-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13.5px; }
+  .hours-row b { width: 70px; }
+  .hours-row input { width: 90px; }
+  .mesa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .mesa { background: #fff; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.06); border: 2px solid transparent; }
+  .mesa.ocupada { border-color: #f59e0b; background: #fffbeb; }
+  .mesa b { font-size: 15px; display: block; }
+  .mesa span { font-size: 12px; color: #64748b; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; font-size: 13px; color: #78350f; line-height: 1.5; margin-top: 12px; }
+  .empty { text-align: center; color: #94a3b8; padding: 26px 10px; font-size: 14px; }
+  @media print { body * { visibility: hidden; } #printArea, #printArea * { visibility: visible; } #printArea { position: absolute; top: 0; left: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="ovModal"><div class="modal" id="modalBox"></div></div>
+<div id="printArea" style="display:none"></div>
+<script>
+var DB = AnitaClone.load();
+var view = 'dashboard';
+var loggedIn = sessionStorage.getItem('anotaAdmin') === '1';
+/* ---------- SERVIDOR (nuvem) ---------- */
+/* Se o supabase-config.js estiver preenchido, o painel conecta no servidor:
+   os pedidos chegam sozinhos, em tempo real, em qualquer aparelho.
+   Sem configuração, funciona só neste aparelho (modo offline). */
+if (window.AnitaBackend) AnitaBackend.init({
+  onRemote: function () {
+    var seen = {};
+    DB.orders.forEach(function (o) { seen[o.id] = true; });
+    DB = AnitaClone.load();
+    var fresh = DB.orders.filter(function (o) { return o.status === 'novo' && !seen[o.id]; });
+    if (fresh.length) {
+      if (DB.store.sounds !== false) beep();
+      speakOrder(fresh[0]);
+      if (DB.store.printOnNewOrder) printOrder(fresh[0].id);
+    }
+    // Atualiza o contador do verificador para não apitar 2 vezes o mesmo pedido.
+    lastNovoCount = DB.orders.filter(function (o) { return o.status === 'novo'; }).length;
+    reload();
+  }
+}).then(function () { if (loggedIn) render(); });
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function money(v) { return AnitaClone.brl(v); }
+function openModal(html) { $('#modalBox').innerHTML = html; $('#ovModal').classList.add('show'); }
+function closeModal() { $('#ovModal').classList.remove('show'); }
+function reload() { DB = AnitaClone.load(); render(); }
+function statusLabel(s) {
+  return { novo: 'Novo', preparo: 'Em preparo', pronto: 'Pronto', caminho: 'A caminho', entregue: 'Entregue', cancelado: 'Cancelado' }[s] || s;
+}
+function nextStatus(s) { return { novo: 'preparo', preparo: 'pronto', pronto: 'caminho', caminho: 'entregue' }[s] || null; }
+function payLabelAdmin(p) { return { pix: 'Pix', cardDelivery: 'Cartão na entrega', cashDelivery: 'Dinheiro na entrega' }[p] || p; }
+
+/* ---------- LOGIN ---------- */
+function render() {
+  if (!loggedIn) {
+    $('#app').innerHTML = '<div class="login"><h1>🍽️ Painel do Restaurante Sabor da Casa</h1><p>Área do restaurante — pedidos, cardápio, mesas e configurações.</p>'
+      + '<input class="field" id="loginUser" placeholder="Usuário">'
+      + '<input class="field" id="loginPass" type="password" placeholder="Senha">'
+      + '<div id="loginErr" style="color:#b91c1c;font-size:13px;margin-top:8px"></div>'
+      + '<button class="btn btn-red btn-block" style="margin-top:14px" onclick="doLogin()">Entrar no painel</button>'
+      + '<p style="margin-top:14px"><a href="index.html" style="color:#e63946;font-weight:700">← Voltar ao cardápio do cliente</a></p></div>';
+    return;
+  }
+  var tabs = [['dashboard', '📊 Dashboard'], ['pedidos', '🧾 Pedidos'], ['cardapio', '🍽️ Cardápio'], ['cozinha', '👨‍🍳 Cozinha'], ['mesas', '🪑 Mesas'], ['entregadores', '🛵 Entregadores'], ['conversas', '💬 Conversas'], ['recuperador', '🔄 Recuperador'], ['clientes', '👥 Clientes'], ['config', '⚙️ Configurações']];
+  var html = '<div class="topbar"><b>🍽️ Restaurante Sabor da Casa</b><span class="sub">Painel do restaurante</span><span class="spacer"></span>'
+    + '<span style="font-size:12px" id="srvStatus"></span>'
+    + '<span style="font-size:13px">Pedidos de hoje: <b id="todayCount"></b></span>'
+    + '<a href="index.html" target="_blank">Ver cardápio</a><a href="#" onclick="doLogout();return false">Sair</a></div>';
+  html += '<div class="tabs">' + tabs.map(function (t) { return '<button class="tab ' + (view === t[0] ? 'active' : '') + '" onclick="go(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
+  html += '<div class="wrap" id="viewBox"></div>';
+  $('#app').innerHTML = html;
+  renderView();
+  startOrderWatcher();
+  var today = DB.orders.filter(function (o) { return new Date(o.createdAt).toDateString() === new Date().toDateString(); }).length;
+  var tc = $('#todayCount'); if (tc) tc.textContent = today;
+  var srv = $('#srvStatus');
+  if (srv && window.AnitaBackend) { var st = AnitaBackend.getStatus(); srv.textContent = st.mode === 'online' ? '☁️ Online' : '☁️ Só neste aparelho'; }
+}
+function go(v) { view = v; render(); }
+function doLogin() {
+  var u = $('#loginUser').value.trim(), p = $('#loginPass').value;
+  if (u === 'admin' && p === '1234') { sessionStorage.setItem('anotaAdmin', '1'); loggedIn = true; render(); }
+  else $('#loginErr').textContent = 'Usuário ou senha incorretos.';
+}
+function doLogout() { sessionStorage.removeItem('anotaAdmin'); loggedIn = false; render(); }
+/* ---------- AVISO DE PEDIDO NOVO (som + impressão) ---------- */
+var lastNovoCount = null;
+var orderWatcherOn = false;
+function beep() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    [0, 0.3].forEach(function (d) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + d);
+      g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d + 0.25);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.3);
+    });
+  } catch (e) {}
+}
+/* ---------- VOZ FALANDO OS PEDIDOS ---------- */
+/* Quando chega um pedido novo, o painel FALA o pedido em voz alta em
+   português (voz do próprio navegador — não precisa de arquivo de áudio
+   nem de servidor). Ex.: "Novo pedido! Dois X-burger, uma Coca. Total
+   trinta e oito reais e oitenta centavos."
+   Liga/desliga em Configurações > "Voz falando os pedidos" (padrão: ligada).
+   Não faz nada se o navegador não tiver voz (o site continua normal). */
+function numPt(n) {
+  var u = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  var d = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  n = Math.round(n);
+  if (n < 0) return 'menos ' + numPt(-n);
+  if (n < 20) return u[n];
+  if (n < 100) { var t = Math.floor(n / 10), r = n % 10; return r ? d[t] + ' e ' + u[r] : d[t]; }
+  if (n < 1000) { var c = Math.floor(n / 100), rest = n % 100; var s = c === 1 ? 'cento' : u[c] + 'centos'; return rest ? s + ' e ' + numPt(rest) : s; }
+  return String(n);
+}
+function moneyPt(v) {
+  v = Number(v) || 0;
+  var r = Math.floor(v), c = Math.round((v - r) * 100);
+  var s = numPt(r) + (r === 1 ? ' real' : ' reais');
+  if (c) s += ' e ' + numPt(c) + (c === 1 ? ' centavo' : ' centavos');
+  return s;
+}
+function qtyPt(q) { return q === 1 ? 'um' : (q === 2 ? 'dois' : numPt(q)); }
+function speakOrder(order) {
+  try {
+    if (!order) return;
+    if (DB.store.voiceAnnounce === false) return; // desligado nas configurações
+    if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+    var parts = (order.items || []).map(function (i) { return qtyPt(i.qty) + ' ' + i.name; });
+    var text = 'Novo pedido! ' + (parts.length ? parts.join(', ') + '. ' : '') + 'Total ' + moneyPt(order.total) + '.';
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR';
+    var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    var v = null;
+    for (var i = 0; i < vs.length; i++) { if ((vs[i].lang || '').toLowerCase().indexOf('pt-br') === 0) { v = vs[i]; break; } }
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function checkNewOrders() {
+  if (!loggedIn) return;
+  DB = AnitaClone.load();
+  var novos = DB.orders.filter(function (o) { return o.status === 'novo'; });
+  if (lastNovoCount === null) { lastNovoCount = novos.length; return; }
+  if (novos.length > lastNovoCount) {
+    var fresh = novos.slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); })[0];
+    if (DB.store.sounds !== false) beep();
+    speakOrder(fresh);
+    if (DB.store.printOnNewOrder && fresh) printOrder(fresh.id);
+    lastNovoCount = novos.length;
+    renderView();
+  } else lastNovoCount = novos.length;
+}
+function startOrderWatcher() {
+  if (orderWatcherOn) return;
+  orderWatcherOn = true;
+  lastNovoCount = null;
+  setInterval(checkNewOrders, 15000);
+}
+
+
+function renderView() {
+  var box = $('#viewBox'); if (!box) return;
+  if (view === 'dashboard') return renderDashboard(box);
+  if (view === 'pedidos') return renderOrders(box);
+  if (view === 'cardapio') return renderMenu(box);
+  if (view === 'cozinha') return renderKitchen(box);
+  if (view === 'entregadores') return renderDrivers(box);
+  if (view === 'conversas') return renderConversations(box);
+  if (view === 'recuperador') return renderRecovery(box);
+  if (view === 'mesas') return renderTables(box);
+  if (view === 'clientes') return renderCustomers(box);
+  if (view === 'config') return renderConfig(box);
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(box) {
+  var today = new Date().toDateString();
+  var todays = DB.orders.filter(function (o) { return new Date(o.createdAt).toDateString() === today && o.status !== 'cancelado'; });
+  var rev = todays.reduce(function (s, o) { return s + o.total; }, 0);
+  var ticket = todays.length ? rev / todays.length : 0;
+  var open = DB.orders.filter(function (o) { return ['novo', 'preparo', 'pronto', 'caminho'].indexOf(o.status) >= 0; }).length;
+  var days = {};
+  DB.orders.forEach(function (o) { if (o.status === 'cancelado') return; var d = new Date(o.createdAt).toLocaleDateString('pt-BR'); days[d] = (days[d] || 0) + o.total; });
+  var dayRows = Object.keys(days).slice(-7).map(function (d) { return '<tr><td>' + d + '</td><td>' + money(days[d]) + '</td></tr>'; }).join('');
+  box.innerHTML = '<div class="cards">'
+    + '<div class="card"><div class="lbl">Pedidos hoje</div><div class="val">' + todays.length + '</div><div class="sub2">' + open + ' em aberto agora</div></div>'
+    + '<div class="card"><div class="lbl">Faturamento hoje</div><div class="val">' + money(rev) + '</div><div class="sub2">Sem comissão — tudo é da loja</div></div>'
+    + '<div class="card"><div class="lbl">Ticket médio</div><div class="val">' + money(ticket) + '</div><div class="sub2">por pedido hoje</div></div>'
+    + '<div class="card"><div class="lbl">Itens no cardápio</div><div class="val">' + DB.items.length + '</div><div class="sub2">' + DB.categories.length + ' categorias</div></div></div>'
+    + '<h2 class="sec">Últimos pedidos</h2>'
+    + (DB.orders.length ? '<table><tr><th>#</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th></tr>' + DB.orders.slice(0, 8).map(function (o) {
+        return '<tr><td><b>#' + o.number + '</b></td><td>' + esc(o.customer.name) + '</td><td>' + o.items.map(function (i) { return i.qty + 'x ' + esc(i.name); }).join(', ') + '</td><td>' + money(o.total) + '</td><td>' + statusLabel(o.status) + '</td></tr>';
+      }).join('') + '</table>' : '<div class="empty">Nenhum pedido ainda. Faça um pedido de teste no cardápio do cliente.</div>')
+    + '<h2 class="sec">Vendas por dia (últimos 7 dias)</h2>'
+    + (dayRows ? '<table><tr><th>Dia</th><th>Faturamento</th></tr>' + dayRows + '</table>' : '<div class="empty">Sem vendas registradas ainda.</div>')
+    + '<div class="note">💡 <b>Como os pedidos chegam:</b> quando o cliente finaliza o pedido no cardápio, ele envia o pedido no WhatsApp da loja — é por lá que você recebe. Os pedidos feitos neste aparelho aparecem aqui no painel na hora, na coluna "Novo". Pedidos que chegaram no WhatsApp podem ser registrados na aba Pedidos ("Registrar pedido do WhatsApp").</div>';
+}
+
+/* ---------- PEDIDOS (kanban) ---------- */
+function renderOrders(box) {
+  var cols = [['novo', '🆕 Novos'], ['preparo', '👨‍🍳 Em preparo'], ['pronto', '✅ Prontos'], ['caminho', '🛵 A caminho'], ['entregue', '📦 Entregues'], ['cancelado', '❌ Cancelados']];
+  var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-green" onclick="waOrderForm()">📲 Registrar pedido do WhatsApp</button></div><div class="kanban">';
+  cols.forEach(function (c) {
+    var list = DB.orders.filter(function (o) { return o.status === c[0]; });
+    html += '<div class="col"><h3>' + c[1] + ' <span>' + list.length + '</span></h3>';
+    if (!list.length) html += '<div class="empty">Nenhum</div>';
+    list.forEach(function (o) {
+      html += '<div class="ocard" onclick="orderDetail(\'' + o.id + '\')"><div class="o-top"><span>#' + o.number + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + '</span></div>'
+        + '<div class="o-sub">' + esc(o.customer.name) + ' · ' + esc(o.customer.phone) + '<br>' + o.items.map(function (i) { return i.qty + 'x ' + esc(i.name); }).join(', ')
+        + (o.address ? '<br>📍 ' + esc(o.address.rua) + ', ' + esc(o.address.num) + ' — ' + esc(o.address.bairro) : '')
+        + '<br>💳 ' + payLabelAdmin(o.payment)
+        + (o.scheduled ? '<br>📅 Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
+        + '</div><div class="o-total">' + money(o.total) + '</div><div class="o-btns" onclick="event.stopPropagation()">';
+      var nx = nextStatus(o.status);
+      if (nx) html += '<button class="btn btn-green btn-sm" onclick="setStatus(\'' + o.id + '\',\'' + nx + '\')">→ ' + statusLabel(nx) + '</button>';
+      if (o.status !== 'cancelado' && o.status !== 'entregue') html += '<button class="btn btn-outline btn-sm" onclick="setStatus(\'' + o.id + '\',\'cancelado\')">Cancelar</button>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+function setStatus(id, st) {
+  DB = AnitaClone.load();
+  var o = DB.orders.find(function (x) { return x.id === id; });
+  if (!o) return;
+  o.status = st; o.history.push({ status: st, at: new Date().toISOString() });
+  AnitaClone.save(DB); reload();
+}
+function waOrderForm() {
+  openModal('<h2>Registrar pedido do WhatsApp</h2><p style="font-size:13.5px;color:#64748b;line-height:1.5;margin-top:6px">Cole aqui a mensagem do pedido que chegou no WhatsApp da loja. O painel lê o cliente, os itens e o total e coloca o pedido na coluna "Novo".</p><label class="lbl">Mensagem do pedido</label><textarea class="field" id="waOrderText" style="min-height:160px" placeholder="Ex.:&#10;Novo pedido #1005&#10;2x X-Tudo — R$ 59,80&#10;1x Refrigerante — R$ 5,90&#10;Total: R$ 65,70&#10;Cliente: Maria (21999990000)"></textarea><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-green" style="flex:1" onclick="saveWaOrder()">Registrar pedido</button><button class="btn btn-outline" onclick="closeModal()">Cancelar</button></div>');
+}
+function parseWaOrder(text) {
+  var lines = text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  var o = { name: '', phone: '', wa: '', items: [], total: 0, subtotal: 0, fee: 0, payment: 'pix', type: 'delivery', address: null, obs: '' };
+  lines.forEach(function (ln) {
+    var m;
+    if ((m = ln.match(/cliente:\s*(.+?)(?:\s*\((\d[\d\s\-\(\)]{7,})\))?$/i))) { o.name = m[1].trim(); if (m[2]) o.phone = m[2].trim(); return; }
+    if ((m = ln.match(/(\d+)x\s+(.+?)\s*[—\-]\s*R\$\s*([\d\.,]+)/))) { var q = parseInt(m[1]), nm = m[2].trim(), pr = parseFloat(m[3].replace(/\./g, '').replace(',', '.')); o.items.push({ itemId: '', name: nm, price: pr / q, qty: q, addons: [], obs: '' }); return; }
+    if ((m = ln.match(/total:\s*R\$\s*([\d\.,]+)/i))) { o.total = parseFloat(m[1].replace(/\./g, '').replace(',', '.')); return; }
+    if ((m = ln.match(/subtotal:\s*R\$\s*([\d\.,]+)/i))) { o.subtotal = parseFloat(m[1].replace(/\./g, '').replace(',', '.')); return; }
+    if ((m = ln.match(/taxa de entrega:\s*R\$\s*([\d\.,]+)/i))) { o.fee = parseFloat(m[1].replace(/\./g, '').replace(',', '.')); return; }
+    if ((m = ln.match(/endereço:\s*(.+)$/i))) { o.address = { rua: m[1], num: '', comp: '', bairro: '', ref: '' }; return; }
+    if ((m = ln.match(/pagamento:\s*(.+)$/i))) { var p = m[1].toLowerCase(); o.payment = p.indexOf('dinheiro') >= 0 ? 'cashDelivery' : (p.indexOf('cartão') >= 0 ? 'cardDelivery' : 'pix'); return; }
+  });
+  if (!o.name) { var first = lines[0] || ''; var nm = first.replace(/[*#]/g, '').trim(); if (nm && !/pedido/i.test(nm)) o.name = nm; }
+  if (!o.phone) { var ph = text.match(/\(?\d{2}\)?\s*\d{4,5}[\s\-]?\d{4}/); if (ph) o.phone = ph[0]; }
+  if (!o.total && o.items.length) o.total = o.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0) + o.fee;
+  if (!o.subtotal) o.subtotal = o.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+  if (o.phone) { var d = o.phone.replace(/\D/g, ''); o.wa = d.length <= 11 ? '55' + d : d; }
+  return o;
+}
+function saveWaOrder() {
+  var text = ($('#waOrderText') || {}).value || '';
+  if (!text.trim()) { alert('Cole a mensagem do pedido.'); return; }
+  var p = parseWaOrder(text);
+  DB = AnitaClone.load();
+  var order = { id: 'ord-' + Date.now(), number: DB.nextOrderNumber++, createdAt: new Date().toISOString(), customer: { name: p.name || 'Cliente do WhatsApp', phone: p.phone || '' }, type: p.type, address: p.address, items: p.items.length ? p.items : [{ itemId: '', name: 'Pedido do WhatsApp (ver mensagem original)', price: p.total, qty: 1, addons: [], obs: '' }], subtotal: p.subtotal, discount: 0, deliveryFee: p.fee, total: p.total, payment: p.payment, changeFor: '', obs: 'Registrado do WhatsApp. Mensagem original:\n' + text, scheduled: null, status: 'novo', history: [{ status: 'novo', at: new Date().toISOString() }] };
+  DB.orders.unshift(order);
+  AnitaClone.save(DB);
+  if (window.AnitaBackend) AnitaBackend.syncOrder(order);
+  speakOrder(order);
+  closeModal(); reload();
+  alert('Pedido #' + order.number + ' registrado na coluna "Novo".');
+}
+
+function orderDetail(id) {
+  DB = AnitaClone.load();
+  var o = DB.orders.find(function (x) { return x.id === id; });
+  if (!o) return;
+  var html = '<h2>Pedido #' + o.number + ' — ' + statusLabel(o.status) + '</h2>'
+    + '<p style="font-size:13.5px;color:#64748b;line-height:1.6">' + new Date(o.createdAt).toLocaleString('pt-BR') + '<br><b>' + esc(o.customer.name) + '</b> · ' + esc(o.customer.phone) + '<br>'
+    + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + (o.address ? ' · ' + esc(o.address.rua) + ', ' + esc(o.address.num) + (o.address.comp ? ' — ' + esc(o.address.comp) : '') + ' — ' + esc(o.address.bairro) + (o.address.ref ? ' (' + esc(o.address.ref) + ')' : '') : '')
+    + '<br>💳 ' + payLabelAdmin(o.payment)
+    + (o.changeFor ? ' · Troco para ' + esc(o.changeFor) : '')
+    + (o.scheduled ? '<br>📅 Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
+    + (o.obs ? '<br>📝 Obs.: ' + esc(o.obs) : '') + '</p>'
+    + '<table style="margin-top:12px"><tr><th>Item</th><th>Qtd</th><th>Valor</th></tr>'
+    + o.items.map(function (i) {
+        return '<tr><td>' + esc(i.name) + (i.addons && i.addons.length ? '<br><small style="color:#64748b">+ ' + i.addons.map(function (a) { return esc(a.name); }).join(', ') + '</small>' : '') + (i.obs ? '<br><small style="color:#64748b">Obs.: ' + esc(i.obs) + '</small>' : '') + '</td><td>' + i.qty + '</td><td>' + money(i.price * i.qty) + '</td></tr>';
+      }).join('')
+    + '<tr><td><b>Subtotal</b></td><td></td><td>' + money(o.subtotal) + '</td></tr>'
+    + '<tr><td>Taxa de entrega</td><td></td><td>' + money(o.deliveryFee) + '</td></tr>'
+    + '<tr><td><b>Total</b></td><td></td><td><b>' + money(o.total) + '</b></td></tr></table>'
+    + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">';
+  var nx = nextStatus(o.status);
+  if (nx) html += '<button class="btn btn-green" onclick="closeModal();setStatus(\'' + o.id + '\',\'' + nx + '\')">→ ' + statusLabel(nx) + '</button>';
+  if (o.status !== 'cancelado' && o.status !== 'entregue') html += '<button class="btn btn-outline" onclick="closeModal();setStatus(\'' + o.id + '\',\'cancelado\')">Cancelar pedido</button>';
+  html += '<button class="btn btn-outline" onclick="printOrder(\'' + o.id + '\')">🖨️ Imprimir</button>';
+  html += '<button class="btn btn-outline" onclick="closeModal()">Fechar</button></div>';
+  openModal(html);
+}
+function printOrder(id) {
+  DB = AnitaClone.load();
+  var o = DB.orders.find(function (x) { return x.id === id; });
+  if (!o) return;
+  $('#printArea').innerHTML = '<div style="padding:20px;font-family:monospace"><h2>Restaurante Sabor da Casa — Pedido #' + o.number + '</h2><p>' + new Date(o.createdAt).toLocaleString('pt-BR') + '<br>' + esc(o.customer.name) + ' · ' + esc(o.customer.phone) + '<br>' + (o.type === 'delivery' ? 'ENTREGA' : 'RETIRADA') + (o.address ? ' · ' + esc(o.address.rua) + ', ' + esc(o.address.num) + ' — ' + esc(o.address.bairro) : '') + '</p><hr>' + o.items.map(function (i) { return '<p>' + i.qty + 'x ' + esc(i.name) + ' — ' + money(i.price * i.qty) + '</p>'; }).join('') + '<hr><p><b>Total: ' + money(o.total) + '</b></p></div>';
+  $('#printArea').style.display = 'block';
+  window.print();
+  $('#printArea').style.display = 'none';
+}
+
+/* ---------- CARDÁPIO ---------- */
+function renderMenu(box) {
+  var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-red" onclick="itemForm()">+ Novo item</button><button class="btn btn-outline" onclick="catForm()">+ Nova categoria</button></div>';
+  DB.categories.forEach(function (c, ci) {
+    var items = DB.items.filter(function (i) { return i.cat === c.id; });
+    html += '<h2 class="sec">' + esc(c.name) + ' (' + items.length + ') <button class="btn btn-outline btn-sm" onclick="moveCat(' + ci + ',-1)">↑</button> <button class="btn btn-outline btn-sm" onclick="moveCat(' + ci + ',1)">↓</button></h2>';
+    if (!items.length) { html += '<div class="empty">Nenhum item nesta categoria.</div>'; return; }
+    html += '<table><tr><th></th><th>Item</th><th>Preço</th><th>Disponível</th><th>Ordem</th><th>Ações</th></tr>';
+    items.forEach(function (it) {
+      html += '<tr><td><img class="thumb" src="' + it.img + '" onerror="this.style.display=\'none\'"></td><td><b>' + esc(it.name) + '</b><br><small style="color:#64748b">' + esc(it.desc) + '</small></td><td><b>' + money(it.price) + '</b></td>'
+        + '<td><label class="switch"><input type="checkbox" ' + (it.available ? 'checked' : '') + ' onchange="toggleAvail(\'' + it.id + '\',this.checked)"><span class="slider"></span></label></td>'
+        + '<td><button class="btn btn-outline btn-sm" onclick="moveItem(\'' + it.id + '\',-1)">↑</button> <button class="btn btn-outline btn-sm" onclick="moveItem(\'' + it.id + '\',1)">↓</button></td>'
+        + '<td><button class="btn btn-outline btn-sm" onclick="itemForm(\'' + it.id + '\')">Editar</button> <button class="btn btn-outline btn-sm" onclick="delItem(\'' + it.id + '\')">Excluir</button></td></tr>';
+    });
+    html += '</table>';
+  });
+  html += '<h2 class="sec">Adicionais do cardápio</h2>';
+  html += '<table><tr><th>Adicional</th><th>Preço</th><th>Ações</th></tr>';
+  DB.addons.forEach(function (a) {
+    html += '<tr><td><b>' + esc(a.name) + '</b></td><td>' + (a.price > 0 ? money(a.price) : 'Grátis') + '</td><td><button class="btn btn-outline btn-sm" onclick="delAddon(\'' + a.id + '\')">Excluir</button></td></tr>';
+  });
+  html += '</table>';
+  html += '<div style="display:flex;gap:8px;margin-top:10px"><input class="field" style="margin-top:0;flex:2" id="adName" placeholder="Nome do adicional (ex.: Bacon extra)"><input class="field" style="margin-top:0;width:120px" id="adPrice" type="number" step="0.01" min="0" placeholder="Preço R$"><button class="btn btn-red" onclick="saveAddon()">+ Adicionar</button></div>';
+  html += '<div class="note">Os adicionais aparecem no detalhe do item, no cardápio do cliente.</div>';
+  html += '<h2 class="sec">📋 Cadastrar itens em massa</h2>'
+    + '<p style="font-size:13.5px;color:#475569;line-height:1.6">Cole uma lista de itens, um por linha, no formato <b>Nome — R$ 12,90</b> (ou <b>Nome | 12,90 | descrição</b>). Serve para cadastrar o cardápio do iFood de uma vez: copie os pratos e preços de lá e cole aqui.</p>'
+    + '<label class="lbl">Categoria dos novos itens</label><select class="field" id="bulkCat">' + DB.categories.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select>'
+    + '<label class="lbl">Lista de itens</label><textarea class="field" id="bulkList" style="min-height:120px" placeholder="X-Tudo — R$ 29,90&#10;Pizza Calabresa — R$ 44,90&#10;Refrigerante Lata — R$ 5,90"></textarea>'
+    + '<div id="bulkResult" style="font-size:13.5px;margin-top:8px"></div>'
+    + '<button class="btn btn-red" style="margin-top:10px" onclick="bulkAddItems()">+ Cadastrar todos os itens da lista</button>';
+  box.innerHTML = html;
+}
+function saveAddon() {
+  var name = ($('#adName').value || '').trim();
+  var price = parseFloat($('#adPrice').value) || 0;
+  if (!name) { alert('Informe o nome do adicional.'); return; }
+  DB = AnitaClone.load();
+  DB.addons.push({ id: 'ad-' + Date.now(), name: name, price: price });
+  AnitaClone.save(DB); reload();
+}
+function delAddon(id) { if (!confirm('Excluir este adicional?')) return; DB = AnitaClone.load(); DB.addons = DB.addons.filter(function (x) { return x.id !== id; }); AnitaClone.save(DB); reload(); }
+function parseBulkLine(line) {
+  var s = line.trim(); if (!s) return null;
+  var m = s.match(/^(.+?)\s*\|\s*([\d\.,]+)\s*\|\s*(.*)$/);
+  if (m) return { name: m[1].trim(), price: parseFloat(m[2].replace(/\./g, '').replace(',', '.')), desc: (m[3] || '').trim() };
+  m = s.match(/^(.+?)\s*[—\-–]\s*R\$\s*([\d\.,]+)\s*(?:\|\s*(.*))?$/);
+  if (m) return { name: m[1].trim(), price: parseFloat(m[2].replace(/\./g, '').replace(',', '.')), desc: (m[3] || '').trim() };
+  m = s.match(/^(.+?)\s+R\$\s*([\d\.,]+)$/);
+  if (m) return { name: m[1].trim(), price: parseFloat(m[2].replace(/\./g, '').replace(',', '.')), desc: '' };
+  return null;
+}
+function bulkAddItems() {
+  var cat = $('#bulkCat').value;
+  var lines = ($('#bulkList').value || '').split('\n');
+  var added = 0, skipped = [];
+  DB = AnitaClone.load();
+  var defImg = (DB.items[0] || {}).img || '';
+  lines.forEach(function (ln) {
+    if (!ln.trim()) return;
+    var p = parseBulkLine(ln);
+    if (!p || !p.name || !(p.price > 0)) { skipped.push(ln.trim()); return; }
+    DB.items.push({ id: 'item-' + Date.now() + '-' + added, cat: cat, name: p.name, desc: p.desc || '', price: p.price, img: defImg, available: true, badges: [], availMode: 'sempre', availHours: null });
+    added++;
+  });
+  AnitaClone.save(DB);
+  $('#bulkResult').innerHTML = added ? ('<b style="color:#166534">' + added + ' item(ns) cadastrado(s) na categoria.</b>' + (skipped.length ? ' Não entendi estas linhas: ' + skipped.map(function (s) { return esc(s); }).join(' · ') : '')) : 'Nenhum item entendido. Use o formato: Nome — R$ 12,90 (um por linha).';
+  if (added) reload();
+}
+
+function toggleAvail(id, on) { DB = AnitaClone.load(); var it = DB.items.find(function (x) { return x.id === id; }); if (it) { it.available = on; AnitaClone.save(DB); } }
+function delItem(id) { if (!confirm('Excluir este item do cardápio?')) return; DB = AnitaClone.load(); DB.items = DB.items.filter(function (x) { return x.id !== id; }); AnitaClone.save(DB); reload(); }
+function moveCat(i, dir) { DB = AnitaClone.load(); var j = i + dir; if (j < 0 || j >= DB.categories.length) return; var t = DB.categories[i]; DB.categories[i] = DB.categories[j]; DB.categories[j] = t; AnitaClone.save(DB); reload(); }
+function moveItem(id, dir) {
+  DB = AnitaClone.load();
+  var idx = DB.items.findIndex(function (x) { return x.id === id; }); if (idx < 0) return;
+  var it = DB.items[idx];
+  var sibs = DB.items.filter(function (x) { return x.cat === it.cat; });
+  var pos = sibs.indexOf(it); var j = pos + dir; if (j < 0 || j >= sibs.length) return;
+  var other = sibs[j]; var oi = DB.items.indexOf(other);
+  DB.items[idx] = other; DB.items[oi] = it; AnitaClone.save(DB); reload();
+}
+function itemForm(id) {
+  DB = AnitaClone.load();
+  var it = id ? DB.items.find(function (x) { return x.id === id; }) : { name: '', desc: '', price: 20, cat: DB.categories[0].id, img: 'x-burger.webp', available: true, badges: [] };
+  if (!it) return;
+  var html = '<h2>' + (id ? 'Editar item' : 'Novo item') + '</h2>'
+    + '<label class="lbl">Nome</label><input class="field" id="fiName" value="' + esc(it.name) + '">'
+    + '<label class="lbl">Descrição</label><textarea class="field" id="fiDesc">' + esc(it.desc) + '</textarea>'
+    + '<label class="lbl">Preço (R$)</label><input class="field" id="fiPrice" type="number" step="0.01" min="0" value="' + it.price + '">'
+    + '<label class="lbl">Categoria</label><select class="field" id="fiCat">' + DB.categories.map(function (c) { return '<option value="' + c.id + '"' + (c.id === it.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>'
+    + '<label class="lbl">Foto</label><select class="field" id="fiImg">' + ['x-burger.webp', 'x-frango.webp', 'x-tudo.webp', 'cachorro-quente.webp', 'pizza-calabresa.webp', 'pizza-marguerita.webp', 'pizza-portuguesa.webp', 'batata-frita.webp', 'batata-cheddar-bacon.webp', 'nuggets.webp', 'refrigerante.webp', 'guarana.webp', 'suco-natural.webp', 'milkshake.webp', 'pudim.webp', 'acai-300ml.webp', 'acai.webp'].map(function (p) { return '<option value="' + p + '"' + (p === it.img ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>'
+    + '<label class="lbl">Selo (opcional)</label><input class="field" id="fiBadge" placeholder="Ex.: Mais pedido, Vegetariana" value="' + esc((it.badges || []).join(', ')) + '">'
+    + '<label class="lbl">Disponibilidade</label><select class="field" id="fiAvail" onchange="document.getElementById(\'fiHoursBox\').style.display = this.value===\'horarios\' ? \'block\' : \'none\'">'
+    + '<option value="sempre"' + (((it.availMode || 'sempre') === 'sempre') ? ' selected' : '') + '>Sempre disponível</option>'
+    + '<option value="pausado"' + (it.availMode === 'pausado' ? ' selected' : '') + '>Pausado (some do cardápio)</option>'
+    + '<option value="esgotado"' + (it.availMode === 'esgotado' ? ' selected' : '') + '>Esgotado (mostra que acabou)</option>'
+    + '<option value="horarios"' + (it.availMode === 'horarios' ? ' selected' : '') + '>Só em dias e horários específicos</option></select>'
+    + '<div id="fiHoursBox" style="display:' + (it.availMode === 'horarios' ? 'block' : 'none') + '"><label class="lbl">Dias (marque os dias)</label><div>'
+    + ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(function (d, i) { return '<label style="display:inline-block;margin:4px 8px 0 0;font-size:13.5px"><input type="checkbox" class="fiDay" value="' + i + '"' + (((it.availHours && it.availHours.days) || []).indexOf(i) >= 0 ? ' checked' : '') + '> ' + d + '</label>'; }).join('')
+    + '</div><div class="grid2"><div><label class="lbl">Das</label><input class="field" id="fiOpen" type="time" value="' + ((it.availHours && it.availHours.open) || '18:00') + '"></div><div><label class="lbl">Às</label><input class="field" id="fiClose" type="time" value="' + ((it.availHours && it.availHours.close) || '23:00') + '"></div></div></div>'
+    + '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-red" style="flex:1" onclick="saveItem(\'' + (id || '') + '\')">Salvar</button><button class="btn btn-outline" onclick="closeModal()">Cancelar</button></div>';
+  openModal(html);
+}
+function saveItem(id) {
+  DB = AnitaClone.load();
+  var name = $('#fiName').value.trim(), desc = $('#fiDesc').value.trim(), price = parseFloat($('#fiPrice').value) || 0;
+  if (!name || price <= 0) { alert('Informe nome e preço válido.'); return; }
+  var badges = $('#fiBadge').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  var avMode = $('#fiAvail').value;
+  var avDays = Array.prototype.slice.call(document.querySelectorAll('.fiDay:checked')).map(function (el) { return parseInt(el.value); });
+  var avHours = (avMode === 'horarios') ? { days: avDays, open: $('#fiOpen').value || '18:00', close: $('#fiClose').value || '23:00' } : null;
+  if (id) {
+    var it = DB.items.find(function (x) { return x.id === id; });
+    it.name = name; it.desc = desc; it.price = price; it.cat = $('#fiCat').value; it.img = $('#fiImg').value; it.badges = badges;
+    it.availMode = avMode; it.availHours = avHours; it.available = (avMode !== 'pausado');
+  } else {
+    DB.items.push({ id: 'item-' + Date.now(), cat: $('#fiCat').value, name: name, desc: desc, price: price, img: $('#fiImg').value, available: true, badges: badges, availMode: avMode, availHours: avHours });
+  }
+  AnitaClone.save(DB); closeModal(); reload();
+}
+function catForm() {
+  openModal('<h2>Nova categoria</h2><label class="lbl">Nome da categoria</label><input class="field" id="fcName" placeholder="Ex.: Combos"><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-red" style="flex:1" onclick="saveCat()">Criar</button><button class="btn btn-outline" onclick="closeModal()">Cancelar</button></div>');
+}
+function saveCat() {
+  var name = $('#fcName').value.trim(); if (!name) return;
+  DB = AnitaClone.load();
+  DB.categories.push({ id: 'cat-' + Date.now(), name: name });
+  AnitaClone.save(DB); closeModal(); reload();
+}
+
+/* ---------- COZINHA (KDS) ---------- */
+function renderKitchen(box) {
+  var open = DB.orders.filter(function (o) { return o.status === 'novo' || o.status === 'preparo'; });
+  var agg = {};
+  open.forEach(function (o) {
+    o.items.forEach(function (i) {
+      var k = i.name;
+      if (!agg[k]) agg[k] = { name: i.name, qty: 0 };
+      agg[k].qty += i.qty;
+    });
+  });
+  var html = '<h2 class="sec">👨‍🍳 Cozinha — o que preparar agora</h2>';
+  var keys = Object.keys(agg);
+  if (!keys.length) { html += '<div class="empty">Nenhum pedido na cozinha agora.</div>'; }
+  else {
+    html += '<table><tr><th>Item</th><th>Qtd total</th></tr>' + keys.map(function (k) { return '<tr><td><b>' + esc(agg[k].name) + '</b></td><td><b>' + agg[k].qty + 'x</b></td></tr>'; }).join('') + '</table>';
+  }
+  html += '<h2 class="sec">Pedidos na cozinha</h2>';
+  if (!open.length) html += '<div class="empty">Nenhum pedido novo ou em preparo.</div>';
+  open.forEach(function (o) {
+    html += '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>#' + o.number + ' — ' + esc(o.customer.name) + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + '</span></div>'
+      + '<div class="o-sub">' + o.items.map(function (i) { return '<b>' + i.qty + 'x ' + esc(i.name) + '</b>' + (i.addons && i.addons.length ? ' (+ ' + i.addons.map(function (a) { return esc(a.name); }).join(', ') + ')' : '') + (i.obs ? ' — <i>Obs.: ' + esc(i.obs) + '</i>' : ''); }).join('<br>') + '</div>'
+      + '<div class="o-btns"><button class="btn btn-green btn-sm" onclick="setStatus(\'' + o.id + '\',\'' + (o.status === 'novo' ? 'preparo' : 'pronto') + '\')">→ ' + (o.status === 'novo' ? 'Em preparo' : 'Pronto') + '</button></div></div>';
+  });
+  html += '<div class="note">💡 A cozinha vê só o que precisa preparar, na ordem de chegada. Quando o pedido fica pronto, toque em "Pronto" e ele vai para a coluna de Prontos no painel de Pedidos.</div>';
+  box.innerHTML = html;
+}
+
+/* ---------- ENTREGADORES ---------- */
+function renderDrivers(box) {
+  if (!DB.drivers) DB.drivers = [];
+  var html = '<h2 class="sec">🛵 Entregadores cadastrados</h2>';
+  html += DB.drivers.length ? '<table><tr><th>Nome</th><th>WhatsApp</th><th>Veículo</th><th>Ativo</th><th>Ações</th></tr>'
+    + DB.drivers.map(function (d) {
+        return '<tr><td><b>' + esc(d.name) + '</b></td><td>' + esc(d.phone) + '</td><td>' + esc(d.vehicle) + '</td>'
+          + '<td><label class="switch"><input type="checkbox" ' + (d.active ? 'checked' : '') + ' onchange="toggleDriver(\'' + d.id + '\',this.checked)"><span class="slider"></span></label></td>'
+          + '<td><button class="btn btn-outline btn-sm" onclick="delDriver(\'' + d.id + '\')">Excluir</button></td></tr>';
+      }).join('') + '</table>' : '<div class="empty">Nenhum entregador cadastrado.</div>';
+  html += '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input class="field" style="margin-top:0;flex:1" id="dvName" placeholder="Nome do entregador"><input class="field" style="margin-top:0;flex:1" id="dvPhone" placeholder="WhatsApp"><input class="field" style="margin-top:0;flex:1" id="dvVehicle" placeholder="Veículo (ex.: Moto)"><button class="btn btn-red" onclick="saveDriver()">+ Cadastrar</button></div>';
+  html += '<div class="note">Cadastre os entregadores da loja aqui para organizar as entregas. Os pedidos prontos ficam na aba Pedidos, na coluna "Prontos".</div>';
+  box.innerHTML = html;
+}
+function saveDriver() {
+  var name = ($('#dvName').value || '').trim(), phone = ($('#dvPhone').value || '').trim(), vehicle = ($('#dvVehicle').value || '').trim();
+  if (!name || !phone) { alert('Informe o nome e o WhatsApp do entregador.'); return; }
+  DB = AnitaClone.load();
+  if (!DB.drivers) DB.drivers = [];
+  DB.drivers.push({ id: 'drv-' + Date.now(), name: name, phone: phone, vehicle: vehicle || 'Moto', active: true });
+  AnitaClone.save(DB); reload();
+}
+function toggleDriver(id, on) { DB = AnitaClone.load(); var d = (DB.drivers || []).find(function (x) { return x.id === id; }); if (d) { d.active = on; AnitaClone.save(DB); } }
+function delDriver(id) { if (!confirm('Excluir este entregador?')) return; DB = AnitaClone.load(); DB.drivers = (DB.drivers || []).filter(function (x) { return x.id !== id; }); AnitaClone.save(DB); reload(); }
+
+/* ---------- CONVERSAS ---------- */
+function renderConversations(box) {
+  var convs = [
+    { ch: 'WhatsApp', ico: '💬', name: 'Ana Souza', msg: 'Oi! O meu pedido já saiu para entrega?', time: '13:02' },
+    { ch: 'Instagram', ico: '📸', name: '@carlos.henrique', msg: 'Vocês têm pizza vegetariana?', time: '12:40' },
+    { ch: 'Facebook', ico: '👍', name: 'Juliana Pereira', msg: 'Adorei o X-Tudo! Vou pedir de novo 😋', time: '11:15' }
+  ];
+  var html = '<h2 class="sec">💬 Conversas — WhatsApp, Instagram e Facebook</h2>';
+  convs.forEach(function (c) {
+    html += '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>' + c.ico + ' ' + esc(c.name) + '</span><span class="tag tag-delivery">' + c.ch + '</span></div><div class="o-sub">“' + esc(c.msg) + '”<br>' + c.time + '</div></div>';
+  });
+  html += '<a class="btn btn-green btn-block" style="display:block;text-align:center;margin-top:12px" href="https://wa.me/' + DB.store.whatsapp + '" target="_blank">💬 Abrir o WhatsApp da loja</a>';
+  html += '<div class="note">💡 As conversas acima são exemplos. Centralizar WhatsApp, Instagram e Facebook num só painel precisa de integração com cada rede — não funciona num site sem servidor. O botão acima abre o WhatsApp da loja de verdade.</div>';
+  box.innerHTML = html;
+}
+
+/* ---------- RECUPERADOR DE VENDAS ---------- */
+/* ---------- RECUPERADOR DE VENDAS (dados reais) ---------- */
+// Carrinhos abandonados: salvos quando o cliente preenche nome e WhatsApp
+// no checkout e não finaliza o pedido (DB.abandoned).
+// Clientes sumidos: calculados dos pedidos registrados (último pedido há 30+ dias).
+function recoveryAbandoned() {
+  DB = AnitaClone.load();
+  return (DB.abandoned || []).map(function (a) {
+    return { id: a.id, name: a.name, phone: a.phone, wa: a.wa, items: a.items, total: a.total, when: relTime(a.at), msg: 'Oi ' + a.name.split(' ')[0] + '! Aqui é do ' + DB.store.name + ' 😊 Vi que você montou um pedido com ' + a.items + ' mas não finalizou. Tá tudo certo? Se quiser, é só abrir o cardápio e finalizar — seu pedido fica pronto rapidinho!' };
+  });
+}
+function recoveryInactive() {
+  DB = AnitaClone.load();
+  var map = {};
+  DB.orders.forEach(function (o) {
+    var k = (o.customer.phone || '').replace(/\D/g, '') || o.customer.name;
+    if (!map[k]) map[k] = { name: o.customer.name, phone: o.customer.phone, last: o.createdAt, spent: 0 };
+    map[k].spent += o.total;
+    if (o.createdAt > map[k].last) map[k].last = o.createdAt;
+  });
+  var now = Date.now();
+  return Object.keys(map).map(function (k) { return map[k]; }).filter(function (c) {
+    return (now - new Date(c.last).getTime()) >= 30 * 24 * 3600 * 1000;
+  }).map(function (c) {
+    var days = Math.floor((now - new Date(c.last).getTime()) / (24 * 3600 * 1000));
+    var wa = (c.phone || '').replace(/\D/g, '');
+    return { id: 'rec-i-' + (wa || c.name), name: c.name, phone: c.phone, wa: (wa && wa.length <= 11) ? '55' + wa : wa, days: days, spent: c.spent, msg: 'Oi ' + c.name.split(' ')[0] + '! Sentimos sua falta aqui no ' + DB.store.name + ' 😊 Faz ' + days + ' dias desde o seu último pedido. Que tal pedir hoje pelo site?' };
+  }).sort(function (a, b) { return b.days - a.days; });
+}
+function relTime(iso) {
+  var ms = Date.now() - new Date(iso).getTime();
+  var h = ms / 3600000;
+  if (h < 1) return 'há menos de 1 hora';
+  if (h < 24) return 'há ' + Math.floor(h) + ' horas';
+  var d = Math.floor(h / 24);
+  return d === 1 ? 'ontem' : 'há ' + d + ' dias';
+}
+function recFind(id) {
+  return recoveryAbandoned().concat(recoveryInactive()).find(function (c) { return c.id === id; });
+}
+function recoverySent() { DB = AnitaClone.load(); return DB.recoverySent || {}; }
+
+function renderRecovery(box) {
+  var sent = recoverySent();
+  var ab = recoveryAbandoned(), inact = recoveryInactive();
+  var html = '<h2 class="sec">🔄 Recuperador de vendas</h2>'
+    + '<p style="font-size:13.5px;color:#475569;line-height:1.6">Carrinhos abandonados aparecem aqui quando o cliente preenche o nome e o WhatsApp no checkout e não finaliza o pedido. Clientes sem pedir há 30 dias ou mais aparecem sozinhos, a partir dos pedidos registrados. Toque em <b>Enviar mensagem</b> para revisar o texto e mandar pelo WhatsApp da loja.</p>';
+  html += '<h2 class="sec">🛒 Carrinhos abandonados (' + ab.length + ')</h2>';
+  if (!ab.length) html += '<div class="empty">Nenhum carrinho abandonado com contato até agora.</div>';
+  ab.forEach(function (c) { html += recCard(c, 'abandonado', sent[c.id]); });
+  html += '<h2 class="sec">😴 Clientes sem pedir há 30+ dias (' + inact.length + ')</h2>';
+  if (!inact.length) html += '<div class="empty">Nenhum cliente sumido há 30 dias ou mais.</div>';
+  inact.forEach(function (c) { html += recCard(c, 'inativo', sent[c.id]); });
+  box.innerHTML = html;
+}
+function recCard(c, kind, s) {
+  var html = '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>' + esc(c.name) + '</span><span class="tag ' + (kind === 'abandonado' ? 'tag-delivery' : 'tag-pickup') + '">' + (kind === 'abandonado' ? '🛒 Abandonou ' + esc(c.when) : '😴 Há ' + c.days + ' dias') + '</span></div>'
+    + '<div class="o-sub">' + esc(c.phone);
+  if (c.items) html += '<br>' + esc(c.items) + ' · <b>' + money(c.total) + '</b>';
+  if (c.spent) html += '<br>Já gastou ' + money(c.spent) + ' na loja';
+  html += '</div><div class="o-btns">';
+  if (s) html += '<span style="font-size:13px;font-weight:700;color:#166534">✓ Enviado ' + new Date(s.at).toLocaleString('pt-BR') + '</span><button class="btn btn-outline btn-sm" onclick="recMsgModal(\'' + c.id + '\')">Ver mensagem</button>';
+  else html += '<button class="btn btn-green btn-sm" onclick="recMsgModal(\'' + c.id + '\')">📩 Enviar mensagem</button>';
+  html += '</div></div>';
+  return html;
+}
+function recFind(id) { return RECOVERY_ABANDONED.concat(RECOVERY_INACTIVE).find(function (c) { return c.id === id; }); }
+function recMsgModal(id) {
+  var c = recFind(id); if (!c) return;
+  var sent = recoverySent()[id];
+  var html = '<h2>Mensagem para ' + esc(c.name) + '</h2>'
+    + '<p style="font-size:13.5px;color:#64748b;line-height:1.5;margin-top:6px">Revise o texto antes de enviar. Ele vai pelo WhatsApp da loja.</p>'
+    + '<label class="lbl">Mensagem</label><textarea class="field" id="recMsgText" style="min-height:110px">' + esc(c.msg) + '</textarea>'
+    + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'
+    + '<button class="btn btn-green" style="flex:1" onclick="recSendWa(\'' + c.id + '\')">💬 Abrir no WhatsApp</button>'
+    + '<button class="btn btn-red" style="flex:1" onclick="recMarkSent(\'' + c.id + '\')">✓ Marcar como enviado</button>'
+    + '<button class="btn btn-outline" onclick="closeModal()">Fechar</button></div>'
+    + (sent ? '<p style="font-size:13px;color:#166534;font-weight:700;margin-top:10px">✓ Já enviado em ' + new Date(sent.at).toLocaleString('pt-BR') + '</p>' : '');
+  openModal(html);
+}
+function recSendWa(id) {
+  var c = recFind(id); if (!c) return;
+  var txt = ($('#recMsgText') || {}).value || c.msg;
+  window.open('https://wa.me/' + c.wa + '?text=' + encodeURIComponent(txt), '_blank');
+}
+function recMarkSent(id) {
+  DB = AnitaClone.load();
+  if (!DB.recoverySent) DB.recoverySent = {};
+  DB.recoverySent[id] = { at: new Date().toISOString() };
+  AnitaClone.save(DB);
+  closeModal(); reload();
+}
+
+/* ---------- MESAS ---------- */
+function renderTables(box) {
+  var html = '<div class="mesa-grid">';
+  DB.tables.forEach(function (t) {
+    var total = t.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+    html += '<div class="mesa ' + (t.status === 'ocupada' ? 'ocupada' : '') + '" onclick="tableDetail(\'' + t.id + '\')"><b>' + esc(t.name) + '</b><span>' + (t.status === 'ocupada' ? t.items.length + ' itens · ' + money(total) : 'Livre') + '</span></div>';
+  });
+  html += '</div><div class="note">🪑 <b>App Garçom (simplificado):</b> toque numa mesa para abrir a comanda, adicionar itens do cardápio e fechar a conta. No Anota AI real, o garçom lança no celular e a cozinha recebe na hora.</div>';
+  box.innerHTML = html;
+}
+function tableDetail(id) {
+  DB = AnitaClone.load();
+  var t = DB.tables.find(function (x) { return x.id === id; });
+  if (!t) return;
+  var total = t.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+  var html = '<h2>' + esc(t.name) + ' — Comanda</h2>';
+  if (!t.items.length) html += '<div class="empty">Comanda vazia.</div>';
+  t.items.forEach(function (i) {
+    html += '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px"><span>' + i.qty + 'x ' + esc(i.name) + '</span><b>' + money(i.price * i.qty) + '</b></div>';
+  });
+  html += '<p style="margin-top:10px;font-size:16px"><b>Total: ' + money(total) + '</b></p>';
+  html += '<label class="lbl">Adicionar item</label><select class="field" id="ftItem">' + DB.items.filter(function (i) { return i.available; }).map(function (i) { return '<option value="' + i.id + '">' + esc(i.name) + ' — ' + money(i.price) + '</option>'; }).join('') + '</select>';
+  html += '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-green" onclick="addTableItem(\'' + t.id + '\')">+ Adicionar</button>';
+  if (t.items.length) html += '<button class="btn btn-red" onclick="closeTable(\'' + t.id + '\')">Fechar conta</button>';
+  html += '<button class="btn btn-outline" onclick="closeModal()">Voltar</button></div>';
+  openModal(html);
+}
+function addTableItem(id) {
+  DB = AnitaClone.load();
+  var t = DB.tables.find(function (x) { return x.id === id; });
+  var it = DB.items.find(function (x) { return x.id === $('#ftItem').value; });
+  if (!t || !it) return;
+  var ex = t.items.find(function (i) { return i.itemId === it.id; });
+  if (ex) ex.qty++; else t.items.push({ itemId: it.id, name: it.name, price: it.price, qty: 1 });
+  t.status = 'ocupada';
+  AnitaClone.save(DB); tableDetail(id); reload();
+}
+function closeTable(id) {
+  DB = AnitaClone.load();
+  var t = DB.tables.find(function (x) { return x.id === id; });
+  if (!t) return;
+  var total = t.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+  if (!confirm('Fechar a conta da ' + t.name + ' — total ' + money(total) + '?')) return;
+  t.items = []; t.status = 'livre';
+  AnitaClone.save(DB); closeModal(); reload();
+}
+
+/* ---------- CLIENTES ---------- */
+function renderCustomers(box) {
+  var map = {};
+  DB.orders.forEach(function (o) {
+    var k = o.customer.phone;
+    if (!map[k]) map[k] = { name: o.customer.name, phone: o.customer.phone, orders: 0, spent: 0, last: o.createdAt };
+    map[k].orders++; map[k].spent += o.total;
+    if (o.createdAt > map[k].last) map[k].last = o.createdAt;
+  });
+  var list = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.spent - a.spent; });
+  var html = list.length ? '<table><tr><th>Cliente</th><th>WhatsApp</th><th>Pedidos</th><th>Total gasto</th><th>Último pedido</th></tr>'
+    + list.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.phone) + '</td><td>' + c.orders + '</td><td>' + money(c.spent) + '</td><td>' + new Date(c.last).toLocaleDateString('pt-BR') + '</td></tr>'; }).join('') + '</table>'
+    : '<div class="empty">Nenhum cliente ainda. Os clientes aparecem aqui quando fazem o primeiro pedido.</div>';
+  box.innerHTML = html;
+}
+
+/* ---------- CONFIGURAÇÕES ---------- */
+function renderConfig(box) {
+  var s = DB.store;
+  var days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  var sb = (window.AnitaBackend ? AnitaBackend.getStatus() : { mode: 'offline', reason: 'Servidor não configurado.' });
+  var serverHtml = '<h2 class="sec">☁️ Servidor (nuvem) — pedidos em tempo real</h2>'
+    + (sb.mode === 'online'
+      ? '<div class="note" style="background:#dcfce7;border-color:#86efac;color:#166534">✅ <b>Conectado.</b> Os pedidos feitos no celular do cliente aparecem aqui no painel sozinhos, em tempo real, em qualquer aparelho. O cardápio que você muda aqui também muda na hora no site do cliente.</div>'
+      : '<div class="note">⚠️ <b>Modo só neste aparelho.</b> ' + esc(sb.reason) + ' Sem servidor, o pedido do cliente só aparece aqui se ele mandar no WhatsApp e você registrar em Pedidos → Registrar pedido do WhatsApp. Para ligar a nuvem grátis, siga o arquivo <b>GUIA-SERVIDOR-GRATIS.md</b>: criar a conta grátis no Supabase, rodar o SQL e colar 2 chaves no arquivo supabase-config.js.</div>');
+  var html = serverHtml + '<h2 class="sec">Dados da loja</h2>'
+    + '<label class="lbl">Nome da loja</label><input class="field" id="csName" value="' + esc(s.name) + '">'
+    + '<label class="lbl">Endereço</label><input class="field" id="csAddr" value="' + esc(s.address) + '">'
+    + '<label class="lbl">Telefone / WhatsApp</label><input class="field" id="csPhone" value="' + esc(s.phone) + '">'
+    + '<label class="lbl">WhatsApp (só números, com DDI — para o botão do cardápio)</label><input class="field" id="csWa" value="' + esc(s.whatsapp) + '">'
+    + '<div class="grid2"><div><label class="lbl">Pedido mínimo (R$)</label><input class="field" id="csMin" type="number" step="0.01" value="' + s.minOrder + '"></div>'
+    + '<div><label class="lbl">Entrega grátis acima de (R$)</label><input class="field" id="csFree" type="number" step="0.01" value="' + s.freeDeliveryAbove + '"></div></div>'
+    + '<h2 class="sec">Horário de funcionamento</h2>';
+  days.forEach(function (d, i) {
+    var h = s.hours[i];
+    html += '<div class="hours-row"><b>' + d + '</b><input type="time" id="hOpen' + i + '" value="' + (h ? h.open : '') + '"> até <input type="time" id="hClose' + i + '" value="' + (h ? h.close : '') + '"> <label style="font-size:12.5px"><input type="checkbox" id="hClosed' + i + '" ' + (h ? '' : 'checked') + '> Fechado</label></div>';
+  });
+  html += '<h2 class="sec">Taxa de entrega por bairro</h2><div id="feesBox">';
+  s.deliveryFees.forEach(function (f, i) {
+    html += '<div class="hours-row"><input class="field" style="margin-top:0;flex:1" id="feeB' + i + '" value="' + esc(f.bairro) + '"><input class="field" style="margin-top:0;width:110px" id="feeV' + i + '" type="number" step="0.01" value="' + f.fee + '"><button class="btn btn-outline btn-sm" onclick="delFee(' + i + ')">✕</button></div>';
+  });
+  html += '</div><button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="addFee()">+ Adicionar bairro</button>';
+  html += '<h2 class="sec">Formas de pagamento aceitas</h2>';
+  html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmPix" ' + (s.paymentMethods.pix ? 'checked' : '') + '> Pix online</label>';
+  html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmCardDelivery" ' + (s.paymentMethods.cardDelivery ? 'checked' : '') + '> Cartão na entrega</label>';
+  html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmCash" ' + (s.paymentMethods.cashDelivery ? 'checked' : '') + '> Dinheiro na entrega</label>';
+  html += '<div class="note">💳 <b>Cartão online e carteiras digitais</b> (cartão online, NuPay, Google Pay e Apple Pay) precisam de uma conta num provedor de pagamento e não funcionam num site sem servidor. Aqui o cliente paga com <b>Pix</b> (chave abaixo — o dinheiro cai direto na conta da loja) ou com <b>cartão ou dinheiro na entrega</b>.</div>'
+    + '<h2 class="sec">Pix da loja (receba os pedidos direto na sua conta)</h2>'
+    + '<label class="lbl">Chave Pix</label><input class="field" id="csPixKey" placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" value="' + esc(s.pixKey || '') + '">'
+    + '<label class="lbl">Tipo da chave</label><select class="field" id="csPixType">' + ['aleatoria', 'cpf', 'cnpj', 'email', 'celular'].map(function (t) { return '<option value="' + t + '"' + ((s.pixKeyType || 'aleatoria') === t ? ' selected' : '') + '>' + ({ aleatoria: 'Chave aleatória', cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', celular: 'Celular' })[t] + '</option>'; }).join('') + '</select>'
+    + '<div class="note">O QR Code e o código copia e cola do pedido são gerados com ESTA chave. Sem chave configurada, o cliente só consegue pagar na entrega.</div>'
+    + '<h2 class="sec">iFood</h2>'
+    + '<label class="lbl">Link da loja no iFood (se tiver)</label><input class="field" id="csIfood" placeholder="https://www.ifood.com.br/..." value="' + esc(s.ifoodUrl || '') + '">'
+    + '<div class="note">Não existe importação automática do iFood — o iFood não libera acesso ao cardápio. Na configuração a gente copia o cardápio de lá na mão, ou você cadastra tudo de uma vez em <b>Cardápio → Cadastrar itens em massa</b>.</div>';
+  html += '<h2 class="sec">Tempo de entrega (minutos)</h2>'
+    + '<div class="grid2"><div><label class="lbl">Mínimo</label><input class="field" id="csTMin" type="number" min="0" value="' + (s.deliveryTimeMin != null ? s.deliveryTimeMin : 30) + '"></div>'
+    + '<div><label class="lbl">Máximo</label><input class="field" id="csTMax" type="number" min="0" value="' + (s.deliveryTimeMax != null ? s.deliveryTimeMax : 45) + '"></div></div>'
+    + '<h2 class="sec">Formas de entrega</h2>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDelivery" ' + ((s.deliveryModes || {}).delivery !== false ? 'checked' : '') + '> 🛵 Entrega (delivery)</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmPickup" ' + ((s.deliveryModes || {}).pickup !== false ? 'checked' : '') + '> 🏃 Retirada no local</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDineIn" ' + ((s.deliveryModes || {}).dineIn ? 'checked' : '') + '> 🍽️ Consumo no local (salão)</label>'
+    + '<label class="lbl">Raio de entrega (km — 0 = entrega só por bairro, como hoje)</label><input class="field" id="csRadius" type="number" min="0" step="0.5" value="' + (s.deliveryRadiusKm || 0) + '">'
+    + '<h2 class="sec">Período de indisponibilidade (férias, reforma…)</h2>'
+    + '<label class="lbl">Motivo</label><input class="field" id="csUnTitle" placeholder="Ex.: Férias coletivas" value="' + esc(((s.unavailablePeriods || [])[0] || {}).title || '') + '">'
+    + '<div class="grid2"><div><label class="lbl">De</label><input class="field" id="csUnStart" type="date" value="' + esc(((s.unavailablePeriods || [])[0] || {}).start || '') + '"></div>'
+    + '<div><label class="lbl">Até</label><input class="field" id="csUnEnd" type="date" value="' + esc(((s.unavailablePeriods || [])[0] || {}).end || '') + '"></div></div>'
+    + '<h2 class="sec">Pedidos, som e impressão</h2>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgSounds" ' + (s.sounds !== false ? 'checked' : '') + '> Som de notificação quando chegar um pedido novo</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgVoice" ' + (s.voiceAnnounce !== false ? 'checked' : '') + '> 🔊 Voz falando os pedidos: quando chegar um pedido novo, o painel fala em voz alta (ex.: "Novo pedido! Dois X-burger, total vinte e nove e noventa.")</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgPrint" ' + (s.printOnNewOrder ? 'checked' : '') + '> Imprimir o pedido automaticamente quando ele chegar</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgRobot" ' + (s.robotEnabled !== false ? 'checked' : '') + '> Atendente virtual dentro do site (botão no cardápio) ligado</label>'
+    + '<div class="note">O robô que responde sozinho no WhatsApp precisa da integração com o WhatsApp Business — não está incluído neste site. O que funciona de verdade: o <b>Recuperador</b> (você manda a mensagem pelo WhatsApp com um toque) e o atendente virtual dentro do cardápio.</div>'
+    + '<h2 class="sec">Aparência do cardápio</h2>'
+    + '<label class="lbl">Cor principal do cardápio</label><input class="field" id="csColor" type="color" value="' + esc(s.primaryColor || '#e63946') + '">'
+    + '<label class="lbl">Mensagem de boas-vindas (aparece no topo do cardápio)</label><input class="field" id="csWelcome" value="' + esc(s.welcomeMsg || '') + '">'
+    + '<label class="lbl">Mensagem de loja fechada</label><input class="field" id="csClosed" value="' + esc(s.closedMsg || '') + '">';
+  html += '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn btn-red" style="flex:1" onclick="saveConfig()">Salvar configurações</button><button class="btn btn-outline" onclick="if(confirm(\'Apagar TODOS os dados de demonstração e voltar ao padrão?\')){AnitaClone.reset();reload();}">↺ Restaurar padrão</button></div>';
+  box.innerHTML = html;
+}
+function addFee() { DB = AnitaClone.load(); DB.store.deliveryFees.push({ bairro: 'Novo bairro', fee: 5 }); AnitaClone.save(DB); reload(); }
+function delFee(i) { DB = AnitaClone.load(); DB.store.deliveryFees.splice(i, 1); AnitaClone.save(DB); reload(); }
+function saveConfig() {
+  DB = AnitaClone.load();
+  var s = DB.store;
+  s.name = $('#csName').value.trim() || s.name;
+  s.address = $('#csAddr').value.trim();
+  s.phone = $('#csPhone').value.trim();
+  s.whatsapp = $('#csWa').value.trim().replace(/\D/g, '');
+  s.minOrder = parseFloat($('#csMin').value) || 0;
+  s.freeDeliveryAbove = parseFloat($('#csFree').value) || 0;
+  for (var i = 0; i < 7; i++) {
+    if ($('#hClosed' + i).checked) s.hours[i] = null;
+    else s.hours[i] = { open: $('#hOpen' + i).value || '11:00', close: $('#hClose' + i).value || '23:00' };
+  }
+  s.deliveryFees = s.deliveryFees.map(function (f, i) {
+    return { bairro: ($('#feeB' + i) ? $('#feeB' + i).value.trim() : f.bairro) || f.bairro, fee: parseFloat(($('#feeV' + i) ? $('#feeV' + i).value : f.fee)) || 0 };
+  });
+  s.paymentMethods = { pix: $('#pmPix').checked, cardOnline: false, cardDelivery: $('#pmCardDelivery').checked, cashDelivery: $('#pmCash').checked, nupay: false, googlePay: false, applePay: false };
+  s.pixKey = ($('#csPixKey').value || '').trim();
+  s.pixKeyType = $('#csPixType').value || 'aleatoria';
+  s.ifoodUrl = ($('#csIfood').value || '').trim();
+  s.deliveryTimeMin = parseInt($('#csTMin').value) || 0;
+  s.deliveryTimeMax = parseInt($('#csTMax').value) || 0;
+  s.deliveryModes = { delivery: $('#fmDelivery').checked, pickup: $('#fmPickup').checked, dineIn: $('#fmDineIn').checked };
+  s.deliveryRadiusKm = parseFloat($('#csRadius').value) || 0;
+  var unT = $('#csUnTitle').value.trim(), unS = $('#csUnStart').value, unE = $('#csUnEnd').value;
+  s.unavailablePeriods = (unT && unS && unE) ? [{ title: unT, desc: '', start: unS, end: unE }] : [];
+  s.sounds = $('#cfgSounds').checked;
+  s.voiceAnnounce = $('#cfgVoice').checked;
+  s.printOnNewOrder = $('#cfgPrint').checked;
+  s.robotEnabled = $('#cfgRobot').checked;
+  s.primaryColor = $('#csColor').value || '#e63946';
+  s.welcomeMsg = $('#csWelcome').value.trim();
+  s.closedMsg = $('#csClosed').value.trim();
+  document.documentElement.style.setProperty('--brand', s.primaryColor);
+  AnitaClone.save(DB);
+  alert('Configurações salvas! O cardápio do cliente já mostra os novos dados.');
+  reload();
+}
+render();
+</script>
+</body>
+</html>
