@@ -127,7 +127,7 @@ function payLabelAdmin(p) { return { pix: 'Pix', cardDelivery: 'Cartão na entre
 /* ---------- LOGIN ---------- */
 function render() {
   if (!loggedIn) {
-    $('#app').innerHTML = '<div class="login"><h1>🍽️ Painel do Restaurante Sabor da Casa</h1><p>Área do restaurante — pedidos, cardápio, mesas e configurações.</p>'
+    $('#app').innerHTML = '<div class="login"><h1>Painel do Restaurante Sabor da Casa</h1><p>Área do restaurante — pedidos, cardápio, mesas e configurações.</p>'
       + '<input class="field" id="loginUser" placeholder="Usuário">'
       + '<input class="field" id="loginPass" type="password" placeholder="Senha">'
       + '<div id="loginErr" style="color:#b91c1c;font-size:13px;margin-top:8px"></div>'
@@ -135,8 +135,8 @@ function render() {
       + '<p style="margin-top:14px"><a href="index.html" style="color:#e63946;font-weight:700">← Voltar ao cardápio do cliente</a></p></div>';
     return;
   }
-  var tabs = [['dashboard', '📊 Dashboard'], ['pedidos', '🧾 Pedidos'], ['cardapio', '🍽️ Cardápio'], ['cozinha', '👨‍🍳 Cozinha'], ['mesas', '🪑 Mesas'], ['entregadores', '🛵 Entregadores'], ['conversas', '💬 Conversas'], ['recuperador', '🔄 Recuperador'], ['clientes', '👥 Clientes'], ['config', '⚙️ Configurações']];
-  var html = '<div class="topbar"><b>🍽️ Restaurante Sabor da Casa</b><span class="sub">Painel do restaurante</span><span class="spacer"></span>'
+  var tabs = [['dashboard', 'Dashboard'], ['pedidos', 'Pedidos'], ['cardapio', 'Cardápio'], ['cozinha', 'Cozinha'], ['mesas', 'Mesas'], ['entregadores', 'Entregadores'], ['conversas', 'Conversas'], ['recuperador', 'Recuperador'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+  var html = '<div class="topbar"><b>Restaurante Sabor da Casa</b><span class="sub">Painel do restaurante</span><span class="spacer"></span>'
     + '<span style="font-size:12px" id="srvStatus"></span>'
     + '<span style="font-size:13px">Pedidos de hoje: <b id="todayCount"></b></span>'
     + '<a href="index.html" target="_blank">Ver cardápio</a><a href="#" onclick="doLogout();return false">Sair</a></div>';
@@ -280,18 +280,18 @@ function renderDashboard(box) {
 
 /* ---------- PEDIDOS (kanban) ---------- */
 function renderOrders(box) {
-  var cols = [['novo', '🆕 Novos'], ['preparo', '👨‍🍳 Em preparo'], ['pronto', '✅ Prontos'], ['caminho', '🛵 A caminho'], ['entregue', '📦 Entregues'], ['cancelado', '❌ Cancelados']];
-  var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-green" onclick="waOrderForm()">📲 Registrar pedido do WhatsApp</button></div><div class="kanban">';
+  var cols = [['novo', 'Novos'], ['preparo', 'Em preparo'], ['pronto', 'Prontos'], ['caminho', 'A caminho'], ['entregue', 'Entregues'], ['cancelado', 'Cancelados']];
+  var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn btn-green" onclick="waOrderForm()">Registrar pedido do WhatsApp</button></div><div class="kanban">';
   cols.forEach(function (c) {
     var list = DB.orders.filter(function (o) { return o.status === c[0]; });
     html += '<div class="col"><h3>' + c[1] + ' <span>' + list.length + '</span></h3>';
     if (!list.length) html += '<div class="empty">Nenhum</div>';
     list.forEach(function (o) {
-      html += '<div class="ocard" onclick="orderDetail(\'' + o.id + '\')"><div class="o-top"><span>#' + o.number + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + '</span></div>'
+      html += '<div class="ocard" onclick="orderDetail(\'' + o.id + '\')"><div class="o-top"><span>#' + o.number + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? 'Entrega' : 'Retirada') + '</span></div>'
         + '<div class="o-sub">' + esc(o.customer.name) + ' · ' + esc(o.customer.phone) + '<br>' + o.items.map(function (i) { return i.qty + 'x ' + esc(i.name); }).join(', ')
-        + (o.address ? '<br>📍 ' + esc(o.address.rua) + ', ' + esc(o.address.num) + ' — ' + esc(o.address.bairro) : '')
-        + '<br>💳 ' + payLabelAdmin(o.payment)
-        + (o.scheduled ? '<br>📅 Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
+        + (o.address ? '<br>Endereço: ' + esc(o.address.rua) + ', ' + esc(o.address.num) + ' — ' + esc(o.address.bairro) : '')
+        + '<br>Pagamento: ' + payLabelAdmin(o.payment)
+        + (o.scheduled ? '<br>Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
         + '</div><div class="o-total">' + money(o.total) + '</div><div class="o-btns" onclick="event.stopPropagation()">';
       var nx = nextStatus(o.status);
       if (nx) html += '<button class="btn btn-green btn-sm" onclick="setStatus(\'' + o.id + '\',\'' + nx + '\')">→ ' + statusLabel(nx) + '</button>';
@@ -353,10 +353,10 @@ function orderDetail(id) {
   if (!o) return;
   var html = '<h2>Pedido #' + o.number + ' — ' + statusLabel(o.status) + '</h2>'
     + '<p style="font-size:13.5px;color:#64748b;line-height:1.6">' + new Date(o.createdAt).toLocaleString('pt-BR') + '<br><b>' + esc(o.customer.name) + '</b> · ' + esc(o.customer.phone) + '<br>'
-    + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + (o.address ? ' · ' + esc(o.address.rua) + ', ' + esc(o.address.num) + (o.address.comp ? ' — ' + esc(o.address.comp) : '') + ' — ' + esc(o.address.bairro) + (o.address.ref ? ' (' + esc(o.address.ref) + ')' : '') : '')
-    + '<br>💳 ' + payLabelAdmin(o.payment)
+    + (o.type === 'delivery' ? 'Entrega' : 'Retirada') + (o.address ? ' · ' + esc(o.address.rua) + ', ' + esc(o.address.num) + (o.address.comp ? ' — ' + esc(o.address.comp) : '') + ' — ' + esc(o.address.bairro) + (o.address.ref ? ' (' + esc(o.address.ref) + ')' : '') : '')
+    + '<br>Pagamento: ' + payLabelAdmin(o.payment)
     + (o.changeFor ? ' · Troco para ' + esc(o.changeFor) : '')
-    + (o.scheduled ? '<br>📅 Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
+    + (o.scheduled ? '<br>Agendado: ' + esc(o.scheduled.replace('T', ' ')) : '')
     + (o.obs ? '<br>📝 Obs.: ' + esc(o.obs) : '') + '</p>'
     + '<table style="margin-top:12px"><tr><th>Item</th><th>Qtd</th><th>Valor</th></tr>'
     + o.items.map(function (i) {
@@ -407,7 +407,7 @@ function renderMenu(box) {
   html += '</table>';
   html += '<div style="display:flex;gap:8px;margin-top:10px"><input class="field" style="margin-top:0;flex:2" id="adName" placeholder="Nome do adicional (ex.: Bacon extra)"><input class="field" style="margin-top:0;width:120px" id="adPrice" type="number" step="0.01" min="0" placeholder="Preço R$"><button class="btn btn-red" onclick="saveAddon()">+ Adicionar</button></div>';
   html += '<div class="note">Os adicionais aparecem no detalhe do item, no cardápio do cliente.</div>';
-  html += '<h2 class="sec">📋 Cadastrar itens em massa</h2>'
+  html += '<h2 class="sec">Cadastrar itens em massa</h2>'
     + '<p style="font-size:13.5px;color:#475569;line-height:1.6">Cole uma lista de itens, um por linha, no formato <b>Nome — R$ 12,90</b> (ou <b>Nome | 12,90 | descrição</b>). Serve para cadastrar o cardápio do iFood de uma vez: copie os pratos e preços de lá e cole aqui.</p>'
     + '<label class="lbl">Categoria dos novos itens</label><select class="field" id="bulkCat">' + DB.categories.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select>'
     + '<label class="lbl">Lista de itens</label><textarea class="field" id="bulkList" style="min-height:120px" placeholder="X-Tudo — R$ 29,90&#10;Pizza Calabresa — R$ 44,90&#10;Refrigerante Lata — R$ 5,90"></textarea>'
@@ -524,7 +524,7 @@ function renderKitchen(box) {
       agg[k].qty += i.qty;
     });
   });
-  var html = '<h2 class="sec">👨‍🍳 Cozinha — o que preparar agora</h2>';
+  var html = '<h2 class="sec">Cozinha — o que preparar agora</h2>';
   var keys = Object.keys(agg);
   if (!keys.length) { html += '<div class="empty">Nenhum pedido na cozinha agora.</div>'; }
   else {
@@ -533,7 +533,7 @@ function renderKitchen(box) {
   html += '<h2 class="sec">Pedidos na cozinha</h2>';
   if (!open.length) html += '<div class="empty">Nenhum pedido novo ou em preparo.</div>';
   open.forEach(function (o) {
-    html += '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>#' + o.number + ' — ' + esc(o.customer.name) + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + '</span></div>'
+    html += '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>#' + o.number + ' — ' + esc(o.customer.name) + '</span><span class="tag ' + (o.type === 'delivery' ? 'tag-delivery' : 'tag-pickup') + '">' + (o.type === 'delivery' ? 'Entrega' : 'Retirada') + '</span></div>'
       + '<div class="o-sub">' + o.items.map(function (i) { return '<b>' + i.qty + 'x ' + esc(i.name) + '</b>' + (i.addons && i.addons.length ? ' (+ ' + i.addons.map(function (a) { return esc(a.name); }).join(', ') + ')' : '') + (i.obs ? ' — <i>Obs.: ' + esc(i.obs) + '</i>' : ''); }).join('<br>') + '</div>'
       + '<div class="o-btns"><button class="btn btn-green btn-sm" onclick="setStatus(\'' + o.id + '\',\'' + (o.status === 'novo' ? 'preparo' : 'pronto') + '\')">→ ' + (o.status === 'novo' ? 'Em preparo' : 'Pronto') + '</button></div></div>';
   });
@@ -544,7 +544,7 @@ function renderKitchen(box) {
 /* ---------- ENTREGADORES ---------- */
 function renderDrivers(box) {
   if (!DB.drivers) DB.drivers = [];
-  var html = '<h2 class="sec">🛵 Entregadores cadastrados</h2>';
+  var html = '<h2 class="sec">Entregadores cadastrados</h2>';
   html += DB.drivers.length ? '<table><tr><th>Nome</th><th>WhatsApp</th><th>Veículo</th><th>Ativo</th><th>Ações</th></tr>'
     + DB.drivers.map(function (d) {
         return '<tr><td><b>' + esc(d.name) + '</b></td><td>' + esc(d.phone) + '</td><td>' + esc(d.vehicle) + '</td>'
@@ -573,11 +573,11 @@ function renderConversations(box) {
     { ch: 'Instagram', ico: '📸', name: '@carlos.henrique', msg: 'Vocês têm pizza vegetariana?', time: '12:40' },
     { ch: 'Facebook', ico: '👍', name: 'Juliana Pereira', msg: 'Adorei o X-Tudo! Vou pedir de novo 😋', time: '11:15' }
   ];
-  var html = '<h2 class="sec">💬 Conversas — WhatsApp, Instagram e Facebook</h2>';
+  var html = '<h2 class="sec">Conversas — WhatsApp, Instagram e Facebook</h2>';
   convs.forEach(function (c) {
     html += '<div class="ocard" style="margin-bottom:8px;cursor:default"><div class="o-top"><span>' + c.ico + ' ' + esc(c.name) + '</span><span class="tag tag-delivery">' + c.ch + '</span></div><div class="o-sub">“' + esc(c.msg) + '”<br>' + c.time + '</div></div>';
   });
-  html += '<a class="btn btn-green btn-block" style="display:block;text-align:center;margin-top:12px" href="https://wa.me/' + DB.store.whatsapp + '" target="_blank">💬 Abrir o WhatsApp da loja</a>';
+  html += '<a class="btn btn-green btn-block" style="display:block;text-align:center;margin-top:12px" href="https://wa.me/' + DB.store.whatsapp + '" target="_blank">Abrir o WhatsApp da loja</a>';
   html += '<div class="note">💡 As conversas acima são exemplos. Centralizar WhatsApp, Instagram e Facebook num só painel precisa de integração com cada rede — não funciona num site sem servidor. O botão acima abre o WhatsApp da loja de verdade.</div>';
   box.innerHTML = html;
 }
@@ -627,9 +627,9 @@ function recoverySent() { DB = AnitaClone.load(); return DB.recoverySent || {}; 
 function renderRecovery(box) {
   var sent = recoverySent();
   var ab = recoveryAbandoned(), inact = recoveryInactive();
-  var html = '<h2 class="sec">🔄 Recuperador de vendas</h2>'
+  var html = '<h2 class="sec">Recuperador de vendas</h2>'
     + '<p style="font-size:13.5px;color:#475569;line-height:1.6">Carrinhos abandonados aparecem aqui quando o cliente preenche o nome e o WhatsApp no checkout e não finaliza o pedido. Clientes sem pedir há 30 dias ou mais aparecem sozinhos, a partir dos pedidos registrados. Toque em <b>Enviar mensagem</b> para revisar o texto e mandar pelo WhatsApp da loja.</p>';
-  html += '<h2 class="sec">🛒 Carrinhos abandonados (' + ab.length + ')</h2>';
+  html += '<h2 class="sec">Carrinhos abandonados (' + ab.length + ')</h2>';
   if (!ab.length) html += '<div class="empty">Nenhum carrinho abandonado com contato até agora.</div>';
   ab.forEach(function (c) { html += recCard(c, 'abandonado', sent[c.id]); });
   html += '<h2 class="sec">😴 Clientes sem pedir há 30+ dias (' + inact.length + ')</h2>';
@@ -656,7 +656,7 @@ function recMsgModal(id) {
     + '<p style="font-size:13.5px;color:#64748b;line-height:1.5;margin-top:6px">Revise o texto antes de enviar. Ele vai pelo WhatsApp da loja.</p>'
     + '<label class="lbl">Mensagem</label><textarea class="field" id="recMsgText" style="min-height:110px">' + esc(c.msg) + '</textarea>'
     + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'
-    + '<button class="btn btn-green" style="flex:1" onclick="recSendWa(\'' + c.id + '\')">💬 Abrir no WhatsApp</button>'
+    + '<button class="btn btn-green" style="flex:1" onclick="recSendWa(\'' + c.id + '\')">Abrir no WhatsApp</button>'
     + '<button class="btn btn-red" style="flex:1" onclick="recMarkSent(\'' + c.id + '\')">✓ Marcar como enviado</button>'
     + '<button class="btn btn-outline" onclick="closeModal()">Fechar</button></div>'
     + (sent ? '<p style="font-size:13px;color:#166534;font-weight:700;margin-top:10px">✓ Já enviado em ' + new Date(sent.at).toLocaleString('pt-BR') + '</p>' : '');
@@ -682,7 +682,7 @@ function renderTables(box) {
     var total = t.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
     html += '<div class="mesa ' + (t.status === 'ocupada' ? 'ocupada' : '') + '" onclick="tableDetail(\'' + t.id + '\')"><b>' + esc(t.name) + '</b><span>' + (t.status === 'ocupada' ? t.items.length + ' itens · ' + money(total) : 'Livre') + '</span></div>';
   });
-  html += '</div><div class="note">🪑 <b>App Garçom (simplificado):</b> toque numa mesa para abrir a comanda, adicionar itens do cardápio e fechar a conta. No Anota AI real, o garçom lança no celular e a cozinha recebe na hora.</div>';
+  html += '</div><div class="note"><b>App Garçom (simplificado):</b> toque numa mesa para abrir a comanda, adicionar itens do cardápio e fechar a conta. No Anota AI real, o garçom lança no celular e a cozinha recebe na hora.</div>';
   box.innerHTML = html;
 }
 function tableDetail(id) {
@@ -745,8 +745,8 @@ function renderConfig(box) {
   var sb = (window.AnitaBackend ? AnitaBackend.getStatus() : { mode: 'offline', reason: 'Servidor não configurado.' });
   var serverHtml = '<h2 class="sec">☁️ Servidor (nuvem) — pedidos em tempo real</h2>'
     + (sb.mode === 'online'
-      ? '<div class="note" style="background:#dcfce7;border-color:#86efac;color:#166534">✅ <b>Conectado.</b> Os pedidos feitos no celular do cliente aparecem aqui no painel sozinhos, em tempo real, em qualquer aparelho. O cardápio que você muda aqui também muda na hora no site do cliente.</div>'
-      : '<div class="note">⚠️ <b>Modo só neste aparelho.</b> ' + esc(sb.reason) + ' Sem servidor, o pedido do cliente só aparece aqui se ele mandar no WhatsApp e você registrar em Pedidos → Registrar pedido do WhatsApp. Para ligar a nuvem grátis, siga o arquivo <b>GUIA-SERVIDOR-GRATIS.md</b>: criar a conta grátis no Supabase, rodar o SQL e colar 2 chaves no arquivo supabase-config.js.</div>');
+      ? '<div class="note" style="background:#dcfce7;border-color:#86efac;color:#166534"><b>Conectado.</b> Os pedidos feitos no celular do cliente aparecem aqui no painel sozinhos, em tempo real, em qualquer aparelho. O cardápio que você muda aqui também muda na hora no site do cliente.</div>'
+      : '<div class="note">Atenção: <b>Modo só neste aparelho.</b> ' + esc(sb.reason) + ' Sem servidor, o pedido do cliente só aparece aqui se ele mandar no WhatsApp e você registrar em Pedidos → Registrar pedido do WhatsApp. Para ligar a nuvem grátis, siga o arquivo <b>GUIA-SERVIDOR-GRATIS.md</b>: criar a conta grátis no Supabase, rodar o SQL e colar 2 chaves no arquivo supabase-config.js.</div>');
   var html = serverHtml + '<h2 class="sec">Dados da loja</h2>'
     + '<label class="lbl">Nome da loja</label><input class="field" id="csName" value="' + esc(s.name) + '">'
     + '<label class="lbl">Endereço</label><input class="field" id="csAddr" value="' + esc(s.address) + '">'
@@ -768,7 +768,7 @@ function renderConfig(box) {
   html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmPix" ' + (s.paymentMethods.pix ? 'checked' : '') + '> Pix online</label>';
   html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmCardDelivery" ' + (s.paymentMethods.cardDelivery ? 'checked' : '') + '> Cartão na entrega</label>';
   html += '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="pmCash" ' + (s.paymentMethods.cashDelivery ? 'checked' : '') + '> Dinheiro na entrega</label>';
-  html += '<div class="note">💳 <b>Cartão online e carteiras digitais</b> (cartão online, NuPay, Google Pay e Apple Pay) precisam de uma conta num provedor de pagamento e não funcionam num site sem servidor. Aqui o cliente paga com <b>Pix</b> (chave abaixo — o dinheiro cai direto na conta da loja) ou com <b>cartão ou dinheiro na entrega</b>.</div>'
+  html += '<div class="note"><b>Cartão online e carteiras digitais</b> (cartão online, NuPay, Google Pay e Apple Pay) precisam de uma conta num provedor de pagamento e não funcionam num site sem servidor. Aqui o cliente paga com <b>Pix</b> (chave abaixo — o dinheiro cai direto na conta da loja) ou com <b>cartão ou dinheiro na entrega</b>.</div>'
     + '<h2 class="sec">Pix da loja (receba os pedidos direto na sua conta)</h2>'
     + '<label class="lbl">Chave Pix</label><input class="field" id="csPixKey" placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" value="' + esc(s.pixKey || '') + '">'
     + '<label class="lbl">Tipo da chave</label><select class="field" id="csPixType">' + ['aleatoria', 'cpf', 'cnpj', 'email', 'celular'].map(function (t) { return '<option value="' + t + '"' + ((s.pixKeyType || 'aleatoria') === t ? ' selected' : '') + '>' + ({ aleatoria: 'Chave aleatória', cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', celular: 'Celular' })[t] + '</option>'; }).join('') + '</select>'
@@ -780,9 +780,9 @@ function renderConfig(box) {
     + '<div class="grid2"><div><label class="lbl">Mínimo</label><input class="field" id="csTMin" type="number" min="0" value="' + (s.deliveryTimeMin != null ? s.deliveryTimeMin : 30) + '"></div>'
     + '<div><label class="lbl">Máximo</label><input class="field" id="csTMax" type="number" min="0" value="' + (s.deliveryTimeMax != null ? s.deliveryTimeMax : 45) + '"></div></div>'
     + '<h2 class="sec">Formas de entrega</h2>'
-    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDelivery" ' + ((s.deliveryModes || {}).delivery !== false ? 'checked' : '') + '> 🛵 Entrega (delivery)</label>'
-    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmPickup" ' + ((s.deliveryModes || {}).pickup !== false ? 'checked' : '') + '> 🏃 Retirada no local</label>'
-    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDineIn" ' + ((s.deliveryModes || {}).dineIn ? 'checked' : '') + '> 🍽️ Consumo no local (salão)</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDelivery" ' + ((s.deliveryModes || {}).delivery !== false ? 'checked' : '') + '> Entrega (delivery)</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmPickup" ' + ((s.deliveryModes || {}).pickup !== false ? 'checked' : '') + '> Retirada no local</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="fmDineIn" ' + ((s.deliveryModes || {}).dineIn ? 'checked' : '') + '> Consumo no local (salão)</label>'
     + '<label class="lbl">Raio de entrega (km — 0 = entrega só por bairro, como hoje)</label><input class="field" id="csRadius" type="number" min="0" step="0.5" value="' + (s.deliveryRadiusKm || 0) + '">'
     + '<h2 class="sec">Período de indisponibilidade (férias, reforma…)</h2>'
     + '<label class="lbl">Motivo</label><input class="field" id="csUnTitle" placeholder="Ex.: Férias coletivas" value="' + esc(((s.unavailablePeriods || [])[0] || {}).title || '') + '">'
@@ -790,12 +790,13 @@ function renderConfig(box) {
     + '<div><label class="lbl">Até</label><input class="field" id="csUnEnd" type="date" value="' + esc(((s.unavailablePeriods || [])[0] || {}).end || '') + '"></div></div>'
     + '<h2 class="sec">Pedidos, som e impressão</h2>'
     + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgSounds" ' + (s.sounds !== false ? 'checked' : '') + '> Som de notificação quando chegar um pedido novo</label>'
-    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgVoice" ' + (s.voiceAnnounce !== false ? 'checked' : '') + '> 🔊 Voz falando os pedidos: quando chegar um pedido novo, o painel fala em voz alta (ex.: "Novo pedido! Dois X-burger, total vinte e nove e noventa.")</label>'
+    + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgVoice" ' + (s.voiceAnnounce !== false ? 'checked' : '') + '> Voz falando os pedidos: quando chegar um pedido novo, o painel fala em voz alta (ex.: "Novo pedido! Dois X-burger, total vinte e nove e noventa.")</label>'
     + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgPrint" ' + (s.printOnNewOrder ? 'checked' : '') + '> Imprimir o pedido automaticamente quando ele chegar</label>'
     + '<label style="display:block;margin-top:6px;font-size:14px"><input type="checkbox" id="cfgRobot" ' + (s.robotEnabled !== false ? 'checked' : '') + '> Atendente virtual dentro do site (botão no cardápio) ligado</label>'
     + '<div class="note">O robô que responde sozinho no WhatsApp precisa da integração com o WhatsApp Business — não está incluído neste site. O que funciona de verdade: o <b>Recuperador</b> (você manda a mensagem pelo WhatsApp com um toque) e o atendente virtual dentro do cardápio.</div>'
     + '<h2 class="sec">Aparência do cardápio</h2>'
     + '<label class="lbl">Cor principal do cardápio</label><input class="field" id="csColor" type="color" value="' + esc(s.primaryColor || '#e63946') + '">'
+    + '<label class="lbl">Foto de capa do cardápio (nome do arquivo da foto — ex.: x-tudo.webp)</label><input class="field" id="csCover" value="' + esc(s.coverImg || '') + '">'
     + '<label class="lbl">Mensagem de boas-vindas (aparece no topo do cardápio)</label><input class="field" id="csWelcome" value="' + esc(s.welcomeMsg || '') + '">'
     + '<label class="lbl">Mensagem de loja fechada</label><input class="field" id="csClosed" value="' + esc(s.closedMsg || '') + '">';
   html += '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn btn-red" style="flex:1" onclick="saveConfig()">Salvar configurações</button><button class="btn btn-outline" onclick="if(confirm(\'Apagar TODOS os dados de demonstração e voltar ao padrão?\')){AnitaClone.reset();reload();}">↺ Restaurar padrão</button></div>';
@@ -834,6 +835,7 @@ function saveConfig() {
   s.printOnNewOrder = $('#cfgPrint').checked;
   s.robotEnabled = $('#cfgRobot').checked;
   s.primaryColor = $('#csColor').value || '#e63946';
+  s.coverImg = ($('#csCover').value || '').trim();
   s.welcomeMsg = $('#csWelcome').value.trim();
   s.closedMsg = $('#csClosed').value.trim();
   document.documentElement.style.setProperty('--brand', s.primaryColor);

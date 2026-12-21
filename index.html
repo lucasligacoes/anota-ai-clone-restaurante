@@ -16,18 +16,21 @@
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; cursor: pointer; }
   /* ---------- cabeçalho da loja ---------- */
-  .cover { height: 150px; background: linear-gradient(135deg, var(--brand), #b91c1c 55%, #7f1d1d); position: relative; }
-  .cover::after { content: '🍽️'; position: absolute; right: 18px; top: 22px; font-size: 64px; opacity: .35; }
+  .cover { height: 176px; background-color: var(--brand); background-size: cover; background-position: center; position: relative; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.38)); }
   .store { background: #fff; padding: 0 16px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .logo { width: 76px; height: 76px; border-radius: 16px; background: var(--brand); color: #fff; font-size: 38px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: -38px; position: relative; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-  .store h1 { font-size: 22px; margin-top: 10px; }
+  .logo { width: 76px; height: 76px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: -38px; position: relative; border: 4px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .store h1 { font-size: 24px; font-weight: 800; letter-spacing: -.3px; margin-top: 10px; }
   .store .meta { font-size: 13px; color: #666; margin-top: 4px; line-height: 1.5; }
+  .store .meta .star { color: #f59e0b; }
+  .store .meta .rating { color: #b45309; font-weight: 800; }
   .store .meta b { color: var(--brand); }
   .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-top: 8px; margin-right: 6px; }
   .pill.open { background: #dcfce7; color: #166534; }
   .pill.closed { background: #fee2e2; color: #991b1b; }
   .pill.info { background: #f1f5f9; color: #475569; }
   .store-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .store-actions .btn { flex: 1; font-size: 13px; padding: 11px 6px; white-space: nowrap; text-align: center; }
   .btn { border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 700; }
   .btn-green { background: #25d366; color: #fff; flex: 1; }
   .btn-outline { background: #fff; border: 1.5px solid #e2e8f0; color: #334155; }
@@ -37,22 +40,23 @@
   .searchbar { position: sticky; top: 0; z-index: 40; background: #f6f6f6; padding: 12px 16px 0; }
   .searchbar input { width: 100%; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px 12px 40px; font-size: 15px; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%2394a3b8" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>') no-repeat 12px center; }
   .cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 6px; scrollbar-width: none; position: sticky; top: 61px; z-index: 40; background: #f6f6f6; }
+  .cats { border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 6px rgba(0,0,0,.04); }
   .cats::-webkit-scrollbar { display: none; }
   .cat { flex: none; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 20px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: #475569; }
   .cat.active { background: var(--brand); border-color: var(--brand); color: #fff; }
   /* ---------- itens ---------- */
   .section { padding: 8px 16px 0; }
-  .section h2 { font-size: 18px; margin: 10px 0 8px; }
-  .item { display: flex; gap: 12px; background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); cursor: pointer; }
+  .section h2 { font-size: 19px; font-weight: 800; letter-spacing: -.2px; margin: 10px 0 8px; }
+  .item { display: flex; gap: 12px; background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); cursor: pointer; }
   .item.unavailable { opacity: .5; }
-  .item img { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; flex: none; }
+  .item img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; flex: none; }
   .item-info { flex: 1; min-width: 0; }
-  .item-info h3 { font-size: 15px; }
+  .item-info h3 { font-size: 15.5px; font-weight: 700; }
   .item-info p { font-size: 12.5px; color: #64748b; line-height: 1.4; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .badge { display: inline-block; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 2px 6px; margin-top: 5px; margin-right: 4px; }
   .item-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .price { font-size: 16px; font-weight: 800; color: #166534; }
-  .add-btn { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 700; }
+  .add-btn { background: var(--brand); color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 700; }
   .empty { text-align: center; color: #94a3b8; padding: 30px 10px; font-size: 14px; }
   /* ---------- sacola flutuante ---------- */
   .cart-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; background: var(--brand); color: #fff; border: none; border-radius: 14px; padding: 15px 18px; display: none; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; box-shadow: 0 4px 16px rgba(230,57,70,.45); }
@@ -140,7 +144,7 @@
   .hero-slogan { font-size: 15px; color: #475569; margin-top: 6px; line-height: 1.45; }
   .highlights { display: flex; gap: 8px; padding: 14px 16px 0; }
   .hl-card { flex: 1; background: #fff; border-radius: 12px; padding: 12px 8px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-  .hl-card .ico { font-size: 24px; display: block; }
+  .hl-card { border-top: 3px solid var(--brand); }
   .hl-card b { font-size: 12.5px; display: block; margin-top: 4px; line-height: 1.3; }
   .hl-card span { font-size: 11px; color: #64748b; display: block; margin-top: 2px; line-height: 1.3; }
   .site-section { background: #fff; margin: 16px 16px 0; border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
@@ -157,11 +161,15 @@
   .site-footer p { font-size: 13.5px; line-height: 1.7; margin-top: 8px; color: #cbd5e1; }
   .site-footer a { color: #4ade80; font-weight: 700; }
   .site-footer .demo { font-size: 11.5px; color: #64748b; margin-top: 14px; }
+  .seller-band { background: #111827; color: #fff; margin: 18px 16px 0; border-radius: 14px; padding: 18px; }
+  .seller-band .kicker { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #4ade80; text-transform: uppercase; }
+  .seller-band h2 { font-size: 18px; font-weight: 800; margin-top: 6px; line-height: 1.3; }
+  .seller-band p { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; margin-top: 6px; }
   /* ---------- vantagens + como funciona ---------- */
   .adv-list { list-style: none; margin-top: 10px; }
   .adv-list li { font-size: 14px; color: #334155; line-height: 1.55; padding: 9px 0 9px 34px; position: relative; border-top: 1px solid #f1f5f9; }
   .adv-list li:first-child { border-top: none; }
-  .adv-list li .a-ico { position: absolute; left: 0; top: 9px; font-size: 19px; }
+  .adv-list li .a-ico { position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
   .adv-list li b { color: #0f172a; }
   .adv-list li span { display: block; font-size: 13px; color: #64748b; margin-top: 2px; line-height: 1.5; }
   .steps-list { counter-reset: step; list-style: none; margin-top: 10px; }
@@ -253,25 +261,26 @@ function render() {
   var st = AnitaClone.isOpen(store);
   var cats = DB.categories;
   var html = '';
-  html += '<div class="cover"></div>';
-  html += '<div class="store"><div class="logo">Z</div><h1>' + esc(store.name) + '</h1>';
+  var coverImg = store.coverImg || (DB.items[0] && DB.items[0].img) || '';
+  html += '<div class="cover"' + (coverImg ? ' style="background-image:url(' + coverImg + ')"' : '') + '></div>';
+  html += '<div class="store"><div class="logo">' + esc((store.name || 'L').trim().charAt(0).toUpperCase()) + '</div><h1>' + esc(store.name) + '</h1>';
   html += '<div class="hero-slogan">' + esc(store.slogan) + ' — peça pelo site e receba em casa, ou retire no balcão.</div>';
-  html += '<div class="meta">⭐ ' + store.rating + ' (' + store.reviews + ' avaliações) · ' + esc(store.deliveryTime) + ' · Pedido mínimo ' + money(store.minOrder) + '<br>' + esc(store.address) + '</div>';
+  html += '<div class="meta"><span class="star">★</span> <span class="rating">' + store.rating + ' (' + store.reviews + ' avaliações) · ' + esc(store.deliveryTime) + ' · Pedido mínimo ' + money(store.minOrder) + '<br>' + esc(store.address) + '</div>';
   html += '<span class="pill ' + (st.open ? 'open' : 'closed') + '">' + (st.open ? '● ' : '') + esc(st.label) + '</span>';
   html += '<span class="pill info">Entrega grátis acima de ' + money(store.freeDeliveryAbove) + '</span>';
-  html += '<div class="store-actions"><a class="btn btn-green" style="text-align:center" href="https://wa.me/' + store.whatsapp + '?text=' + encodeURIComponent('Olá! Quero fazer um pedido no ' + store.name) + '" target="_blank">💬 WhatsApp</a>';
-  html += '<button class="btn btn-outline" onclick="showMyOrders()">📦 Meus pedidos</button>';
-  if (store.robotEnabled !== false) html += '<button class="btn btn-outline" onclick="showRobot()">🤖 Atendente virtual</button>';
+  html += '<div class="store-actions"><a class="btn btn-green" style="text-align:center" href="https://wa.me/' + store.whatsapp + '?text=' + encodeURIComponent('Olá! Quero fazer um pedido no ' + store.name) + '" target="_blank">WhatsApp</a>';
+  html += '<button class="btn btn-outline" onclick="showMyOrders()">Meus pedidos</button>';
+  if (store.robotEnabled !== false) html += '<button class="btn btn-outline" onclick="showRobot()">Atendente virtual</button>';
   html += '</div></div>';
   html += '<div class="highlights">'
-    + '<div class="hl-card"><span class="ico">🔥</span><b>Feito na hora</b><span>Pratos executivos e quentinha caseira todo dia</span></div>'
-    + '<div class="hl-card"><span class="ico">🛵</span><b>Entrega rápida</b><span>' + esc(store.deliveryTime) + ' na região</span></div>'
-    + '<div class="hl-card"><span class="ico">💳</span><b>Pix ou cartão</b><span>Pague como preferir</span></div></div>';
+    + '<div class="hl-card"><b>Feito na hora</b><span>Pratos executivos e quentinha caseira todo dia</span></div>'
+    + '<div class="hl-card"><b>Entrega rápida</b><span>' + esc(store.deliveryTime) + ' na região</span></div>'
+    + '<div class="hl-card"><b>Pix ou cartão</b><span>Pague como preferir</span></div></div>';
   html += '<div class="searchbar"><input id="search" placeholder="Buscar no cardápio..." value="' + esc(searchTerm) + '" oninput="onSearch(this.value)"></div>';
   html += '<div class="cats"><button class="cat ' + (filterCat === 'todos' ? 'active' : '') + '" onclick="setCat(\'todos\')">Todos</button>';
   cats.forEach(function (c) { html += '<button class="cat ' + (filterCat === c.id ? 'active' : '') + '" onclick="setCat(\'' + c.id + '\')">' + esc(c.name) + '</button>'; });
   html += '</div>';
-  html += '<div class="section"><h2 style="font-size:20px;margin-top:14px">🍽️ Cardápio</h2><p style="font-size:13.5px;color:#64748b">Toque num item para ver detalhes e adicionais.</p></div>';
+  html += '<div class="section"><h2 style="font-size:20px;margin-top:14px">Cardápio</h2><p style="font-size:13.5px;color:#64748b">Toque num item para ver detalhes e adicionais.</p></div>';
   html += '<div id="menuList">';
   cats.forEach(function (c) {
     if (filterCat !== 'todos' && filterCat !== c.id) return;
@@ -291,16 +300,17 @@ function render() {
     html += '</div>';
   });
   html += '</div>';
-  html += '<div class="site-section" id="vantagens"><h2>💰 Por que ter o seu cardápio digital</h2>'
+  html += '<div class="seller-band"><div class="kicker">Para o dono da loja</div><h2>Veja o que você ganha com o seu cardápio digital</h2><p>Esta é uma demonstração. Abaixo, o que o dono da loja recebe junto com o site — e o que a gente configura pra ele.</p></div>';
+  html += '<div class="site-section" id="vantagens"><h2>Por que ter o seu cardápio digital</h2>'
     + '<ul class="adv-list">'
-    + '<li><span class="a-ico">💵</span><b>Pagamento único — sem mensalidade</b><span>Você paga uma vez só. O Anota Aí cobra todo mês; aqui não tem mensalidade nenhuma.</span></li>'
-    + '<li><span class="a-ico">🚫</span><b>Sem comissão por pedido</b><span>Cada pedido é 100% seu. No iFood, uma parte de cada venda fica com o aplicativo.</span></li>'
-    + '<li><span class="a-ico">💬</span><b>O pedido cai direto no seu WhatsApp</b><span>Sem aplicativo de terceiro no meio: o cliente pede no site e o pedido chega no seu WhatsApp.</span></li>'
-    + '<li><span class="a-ico">👥</span><b>O cliente é seu, não do aplicativo</b><span>Quem pede no seu site é seu cliente. Ninguém mostra o concorrente do lado do seu prato.</span></li>'
-    + '<li><span class="a-ico">⚙️</span><b>Você muda preço e prato quando quiser</b><span>No painel do restaurante você edita preço, pausa um item esgotado e cria prato novo, sem depender de ninguém.</span></li>'
-    + '<li><span class="a-ico">🔄</span><b>Recuperador de vendas no WhatsApp</b><span>Quem abandona o pedido ou some há 30 dias aparece no painel — você manda uma mensagem pelo WhatsApp com um toque e traz o cliente de volta.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>Pagamento único — sem mensalidade</b><span>Você paga uma vez só. O Anota Aí cobra todo mês; aqui não tem mensalidade nenhuma.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>Sem comissão por pedido</b><span>Cada pedido é 100% seu. No iFood, uma parte de cada venda fica com o aplicativo.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>O pedido cai direto no seu WhatsApp</b><span>Sem aplicativo de terceiro no meio: o cliente pede no site e o pedido chega no seu WhatsApp.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>O cliente é seu, não do aplicativo</b><span>Quem pede no seu site é seu cliente. Ninguém mostra o concorrente do lado do seu prato.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>Você muda preço e prato quando quiser</b><span>No painel do restaurante você edita preço, pausa um item esgotado e cria prato novo, sem depender de ninguém.</span></li>'
+    + '<li><span class="a-ico">✓</span><b>Recuperador de vendas no WhatsApp</b><span>Quem abandona o pedido ou some há 30 dias aparece no painel — você manda uma mensagem pelo WhatsApp com um toque e traz o cliente de volta.</span></li>'
     + '</ul></div>';
-  html += '<div class="site-section" id="como-funciona"><h2>⚙️ Como funciona pra você</h2>'
+  html += '<div class="site-section" id="como-funciona"><h2>Como funciona pra você</h2>'
     + '<p>Não é só "comprar e o site já é seu". Existe uma configuração completa — e <b>a gente faz tudo pra você</b>. Você não precisa entender nada de site.</p>'
     + '<ol class="steps-list">'
     + '<li><b>1. Você manda as informações da sua loja</b><span>Nome, logo, endereço, horários, o cardápio com pratos, preços e fotos, o número do WhatsApp, a chave Pix, os bairros que você atende e a taxa de entrega de cada um.</span></li>'
@@ -318,15 +328,15 @@ function render() {
     + '<li>Pedido mínimo e a partir de quanto a entrega é grátis (se tiver)</li>'
     + '</ul>'
     + '<div class="how-cta"><b>Depois da entrega, é seu.</b> O site fica no seu nome, com os seus dados, e você mesmo muda o que quiser no painel — sem mensalidade e sem pagar nada a mais pra gente.</div></div>';
-  html += '<div class="site-section" id="sobre"><h2>🏠 Sobre o ' + esc(store.name) + '</h2><p>' + esc(store.about || '') + '</p>'
-    + '<div class="info-line">📍 ' + esc(store.address) + '<br>📞 ' + esc(store.phone) + ' · 💬 <a href="https://wa.me/' + store.whatsapp + '" target="_blank" style="color:#e63946;font-weight:700">Chamar no WhatsApp</a><br>🕐 Todos os dias 11h–23h</div></div>';
-  html += '<div class="site-section" id="avaliacoes"><h2>⭐ O que os clientes dizem</h2>';
+  html += '<div class="site-section" id="sobre"><h2>Sobre o ' + esc(store.name) + '</h2><p>' + esc(store.about || '') + '</p>'
+    + '<div class="info-line">Endereço: ' + esc(store.address) + '<br>Telefone: ' + esc(store.phone) + ' · <a href="https://wa.me/' + store.whatsapp + '" target="_blank" style="color:var(--brand);font-weight:700">Chamar no WhatsApp</a><br>Horário: Todos os dias 11h–23h</div></div>';
+  html += '<div class="site-section" id="avaliacoes"><h2>O que os clientes dizem</h2>';
   (store.reviewList || []).forEach(function (r) {
     html += '<div class="review"><span class="stars">★★★★★</span><p>“' + esc(r.text) + '”</p><b>— ' + esc(r.name) + '</b></div>';
   });
   html += '<p style="font-size:11.5px;color:#94a3b8;margin-top:10px">Avaliações de exemplo — demonstração.</p></div>';
-  html += '<div class="site-footer"><h3>🍽️ ' + esc(store.name) + '</h3>'
-    + '<p>📍 ' + esc(store.address) + '<br>📞 ' + esc(store.phone) + ' · 💬 <a href="https://wa.me/' + store.whatsapp + '" target="_blank">WhatsApp</a><br>🕐 Aberto todos os dias 11h–23h<br>🛵 Entrega em Madureira e região · Pedido mínimo ' + money(store.minOrder) + '</p>'
+  html += '<div class="site-footer"><h3>' + esc(store.name) + '</h3>'
+    + '<p>Endereço: ' + esc(store.address) + '<br>Telefone: ' + esc(store.phone) + ' · <a href="https://wa.me/' + store.whatsapp + '" target="_blank">WhatsApp</a><br>Horário: Aberto todos os dias 11h–23h<br>Entrega: Entrega em Madureira e região · Pedido mínimo ' + money(store.minOrder) + '</p>'
     + '<p class="demo"><a href="admin.html">Área do restaurante (painel)</a> · O pedido do cliente chega no WhatsApp da loja. O Pix é pago com a chave Pix da loja; sem chave configurada, o cliente paga na entrega.</p></div>';
   $('#app').innerHTML = html;
   renderCartBar();
@@ -384,12 +394,12 @@ function renderCartBar() {
   }
   if (cartCount() > 0) {
     bar.classList.add('show');
-    bar.innerHTML = '<span>🛒 Sacola · ' + cartCount() + ' ' + (cartCount() === 1 ? 'item' : 'itens') + '</span><span>' + money(cartSubtotal()) + '</span>';
+    bar.innerHTML = '<span>Sacola · ' + cartCount() + ' ' + (cartCount() === 1 ? 'item' : 'itens') + '</span><span>' + money(cartSubtotal()) + '</span>';
   } else bar.classList.remove('show');
 }
 function openCart() {
   if (!cart.length) { toast('Sua sacola está vazia'); return; }
-  var html = '<h2 style="font-size:19px">🛒 Sua sacola</h2>';
+  var html = '<h2 style="font-size:19px">Sua sacola</h2>';
   cart.forEach(function (ci) {
     html += '<div class="cart-item"><img src="' + ci.img + '" onerror="this.style.display=\'none\'"><div class="ci-info"><h4>' + esc(ci.name) + '</h4>';
     if (ci.addons.length) html += '<div class="ci-sub">+ ' + ci.addons.map(function (a) { return esc(a.name); }).join(', ') + '</div>';
@@ -429,7 +439,7 @@ function openCheckout() {
   var draftWhen = (document.getElementById('segAgendar') || {}).classList ? document.getElementById('segAgendar').classList.contains('active') : false;
   var sub = cartSubtotal();
   var html = '<h2 style="font-size:19px">Finalizar pedido</h2>';
-  html += '<label class="lbl">Como você quer receber?</label><div class="seg"><button id="segD" class="' + (checkoutType === 'delivery' ? 'active' : '') + '" onclick="setType(\'delivery\')">🛵 Entrega</button><button id="segP" class="' + (checkoutType === 'pickup' ? 'active' : '') + '" onclick="setType(\'pickup\')">🏃 Retirar no local</button></div>';
+  html += '<label class="lbl">Como você quer receber?</label><div class="seg"><button id="segD" class="' + (checkoutType === 'delivery' ? 'active' : '') + '" onclick="setType(\'delivery\')">Entrega</button><button id="segP" class="' + (checkoutType === 'pickup' ? 'active' : '') + '" onclick="setType(\'pickup\')">Retirar no local</button></div>';
   html += '<div id="addrBox">';
   if (checkoutType === 'delivery') {
     html += '<label class="lbl">Endereço de entrega</label>';
@@ -438,18 +448,18 @@ function openCheckout() {
     html += '<select class="field" id="bairroSel" onchange="recalcCheckout()">' + store.deliveryFees.map(function (f) { return '<option value="' + esc(f.bairro) + '">' + esc(f.bairro) + ' — entrega ' + money(f.fee) + '</option>'; }).join('') + '</select>';
     html += '<input class="field" id="fRef" placeholder="Ponto de referência (opcional)">';
   } else {
-    html += '<div style="background:#f8fafc;border-radius:10px;padding:12px;margin-top:10px;font-size:13.5px;line-height:1.5">📍 Retirar em:<br><b>' + esc(store.name) + '</b><br>' + esc(store.address) + '<br>Sem taxa de entrega.</div>';
+    html += '<div style="background:#f8fafc;border-radius:10px;padding:12px;margin-top:10px;font-size:13.5px;line-height:1.5">Retirar em:<br><b>' + esc(store.name) + '</b><br>' + esc(store.address) + '<br>Sem taxa de entrega.</div>';
   }
   html += '</div>';
   html += '<label class="lbl">Seus dados</label>';
   html += '<input class="field" id="fNome" placeholder="Seu nome *">';
   html += '<input class="field" id="fFone" placeholder="WhatsApp com DDD * (ex.: 21999990000)" inputmode="tel">';
-  html += '<label class="lbl">Quando?</label><div class="seg"><button id="segAgora" class="active" onclick="setWhen(\'agora\')">Agora</button><button id="segAgendar" onclick="setWhen(\'agendar\')">📅 Agendar</button></div>';
+  html += '<label class="lbl">Quando?</label><div class="seg"><button id="segAgora" class="active" onclick="setWhen(\'agora\')">Agora</button><button id="segAgendar" onclick="setWhen(\'agendar\')">Agendar</button></div>';
   html += '<input class="field" id="fQuando" type="datetime-local" style="display:none">';
   html += '<label class="lbl">Pagamento</label><div id="payList">';
-  if (store.paymentMethods.pix) html += '<div class="pay-opt ' + (checkoutPay === 'pix' ? 'selected' : '') + '" onclick="setPay(\'pix\')"><span class="ico">⚡</span><div><b>Pix online</b><small>Pague agora com o Pix da loja, com QR Code</small></div></div>';
-  if (store.paymentMethods.cardDelivery) html += '<div class="pay-opt ' + (checkoutPay === 'cardDelivery' ? 'selected' : '') + '" onclick="setPay(\'cardDelivery\')"><span class="ico">💳</span><div><b>Cartão na entrega</b><small>Maquininha do entregador</small></div></div>';
-  if (store.paymentMethods.cashDelivery) html += '<div class="pay-opt ' + (checkoutPay === 'cashDelivery' ? 'selected' : '') + '" onclick="setPay(\'cashDelivery\')"><span class="ico">💵</span><div><b>Dinheiro na entrega</b><small>Precisa de troco? Informe abaixo</small></div></div>';
+  if (store.paymentMethods.pix) html += '<div class="pay-opt ' + (checkoutPay === 'pix' ? 'selected' : '') + '" onclick="setPay(\'pix\')"><div><b>Pix online</b><small>Pague agora com o Pix da loja, com QR Code</small></div></div>';
+  if (store.paymentMethods.cardDelivery) html += '<div class="pay-opt ' + (checkoutPay === 'cardDelivery' ? 'selected' : '') + '" onclick="setPay(\'cardDelivery\')"><div><b>Cartão na entrega</b><small>Maquininha do entregador</small></div></div>';
+  if (store.paymentMethods.cashDelivery) html += '<div class="pay-opt ' + (checkoutPay === 'cashDelivery' ? 'selected' : '') + '" onclick="setPay(\'cashDelivery\')"><div><b>Dinheiro na entrega</b><small>Precisa de troco? Informe abaixo</small></div></div>';
   html += '</div><input class="field" id="fTroco" placeholder="Troco para quanto? (só se pagar em dinheiro)" style="display:' + (checkoutPay === 'cashDelivery' ? 'block' : 'none') + '">';
   html += '<label class="lbl">Observação do pedido</label><textarea class="field" id="fObsPedido" placeholder="Ex.: tocar a campainha 2 vezes..."></textarea>';
   html += '<div class="totals" id="checkoutTotals"></div>';
@@ -470,7 +480,7 @@ function recalcCheckout() {
   el.innerHTML = '<div class="row"><span>Subtotal</span><span>' + money(sub) + '</span></div>'
     + '<div class="row"><span>Taxa de entrega</span><span>' + (fee === 0 ? '<span class="free">Grátis</span>' : money(fee)) + '</span></div>'
     + '<div class="row total"><span>Total</span><span>' + money(total) + '</span></div>'
-    + (sub < store.minOrder ? '<div class="row" style="color:#b91c1c;font-weight:700"><span>⚠️ Pedido mínimo: ' + money(store.minOrder) + '</span></div>' : '');
+    + (sub < store.minOrder ? '<div class="row" style="color:#b91c1c;font-weight:700"><span>Pedido mínimo: ' + money(store.minOrder) + '</span></div>' : '');
 }
 function setType(t) { checkoutType = t; openCheckout(); }
 function setPay(p) { checkoutPay = p; openCheckout(); }
@@ -592,8 +602,8 @@ function showPix(order) {
   var html = '<h2 style="font-size:19px">Pague com Pix</h2>';
   html += '<p style="font-size:14px;color:#475569;margin-top:8px;line-height:1.5">Pedido #' + order.number + ' criado! Total <b>' + money(order.total) + '</b>.</p>';
   if (!key) {
-    html += '<div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:12px;font-size:13.5px;color:#78350f;line-height:1.5;margin-top:12px">⚠️ A loja ainda não configurou a chave Pix — por isso o pagamento aqui é na entrega. Toque abaixo para enviar o pedido no WhatsApp da loja e combinar o pagamento por lá.</div>';
-    html += '<button class="btn btn-green btn-block" style="margin-top:12px" onclick="closeOv(\'ovPix\');sendOrderWaById(\'' + order.id + '\');showTracking(\'' + order.id + '\')">📲 Enviar pedido no WhatsApp da loja</button>';
+    html += '<div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:12px;font-size:13.5px;color:#78350f;line-height:1.5;margin-top:12px">Atenção: a loja ainda não configurou a chave Pix — por isso o pagamento aqui é na entrega. Toque abaixo para enviar o pedido no WhatsApp da loja e combinar o pagamento por lá.</div>';
+    html += '<button class="btn btn-green btn-block" style="margin-top:12px" onclick="closeOv(\'ovPix\');sendOrderWaById(\'' + order.id + '\');showTracking(\'' + order.id + '\')">Enviar pedido no WhatsApp da loja</button>';
   } else {
     var payload = pixPayload(order);
     var qrHtml = '';
@@ -602,8 +612,8 @@ function showPix(order) {
     html += '<p style="font-size:13.5px;color:#475569;line-height:1.5">Escaneie o QR Code com o aplicativo do seu banco, ou copie o código abaixo. O dinheiro cai direto na conta da loja.</p>';
     html += '<p style="font-size:13.5px;color:#475569;margin-top:8px">Chave Pix da loja: <b>' + esc(key) + '</b></p>';
     html += '<input class="field" readonly id="pixCode" value="' + esc(payload) + '" onclick="this.select()">';
-    html += '<button class="btn btn-green btn-block" style="margin-top:12px" onclick="copyPix()">📋 Copiar código Pix</button>';
-    html += '<button class="btn btn-red btn-block" style="margin-top:8px" onclick="closeOv(\'ovPix\');sendOrderWaById(\'' + order.id + '\');showTracking(\'' + order.id + '\')">✅ Já paguei — enviar pedido no WhatsApp</button>';
+    html += '<button class="btn btn-green btn-block" style="margin-top:12px" onclick="copyPix()">Copiar código Pix</button>';
+    html += '<button class="btn btn-red btn-block" style="margin-top:8px" onclick="closeOv(\'ovPix\');sendOrderWaById(\'' + order.id + '\');showTracking(\'' + order.id + '\')">Já paguei — enviar pedido no WhatsApp</button>';
   }
   html += '<button class="btn btn-outline btn-block" style="margin-top:8px" onclick="closeOv(\'ovPix\');showTracking(\'' + order.id + '\')">Acompanhar pedido</button>';
   $('#pixSheet').innerHTML = html;
@@ -630,9 +640,9 @@ function showTracking(orderId) {
   if (!o) { render(); return; }
   var steps = ['novo', 'preparo', 'pronto', 'caminho', 'entregue'];
   var idx = steps.indexOf(o.status);
-  var html = '<div class="status-card"><h2>Pedido #' + o.number + ' ' + (o.scheduled ? '· 📅 Agendado para ' + esc(o.scheduled.replace('T', ' ')) : '') + '</h2>';
-  html += '<div class="num">' + new Date(o.createdAt).toLocaleString('pt-BR') + ' · ' + (o.type === 'delivery' ? '🛵 Entrega' : '🏃 Retirada') + ' · ' + payLabel(o.payment) + '</div>';
-  html += '<div class="num" style="margin-top:4px">' + (o.type === 'delivery' ? '⏱️ Previsão de entrega: ' + esc(store.deliveryTime) : '⏱️ Retirada no balcão — acompanhe o preparo aqui mesmo.') + '</div>';
+  var html = '<div class="status-card"><h2>Pedido #' + o.number + ' ' + (o.scheduled ? '· Agendado para ' + esc(o.scheduled.replace('T', ' ')) : '') + '</h2>';
+  html += '<div class="num">' + new Date(o.createdAt).toLocaleString('pt-BR') + ' · ' + (o.type === 'delivery' ? 'Entrega' : 'Retirada') + ' · ' + payLabel(o.payment) + '</div>';
+  html += '<div class="num" style="margin-top:4px">' + (o.type === 'delivery' ? 'Previsão de entrega: ' + esc(store.deliveryTime) : 'Retirada no balcão — acompanhe o preparo aqui mesmo.') + '</div>';
   if (o.status === 'cancelado') {
     html += '<div class="steps"><div class="step done"><div class="dot">✕</div><div><b>Pedido cancelado</b><span>Fale com o restaurante no WhatsApp.</span></div></div></div>';
   } else {
@@ -645,11 +655,11 @@ function showTracking(orderId) {
     html += '</div>';
   }
   html += '<div class="order-summary"><b>Seu pedido:</b><br>' + o.items.map(function (i) { return i.qty + 'x ' + esc(i.name) + ' — ' + money(i.price * i.qty); }).join('<br>') + '<br><b>Total: ' + money(o.total) + '</b>';
-  if (o.address) html += '<br>📍 ' + esc(o.address.rua) + ', ' + esc(o.address.num) + (o.address.comp ? ' — ' + esc(o.address.comp) : '') + ' — ' + esc(o.address.bairro);
+  if (o.address) html += '<br>Endereço: ' + esc(o.address.rua) + ', ' + esc(o.address.num) + (o.address.comp ? ' — ' + esc(o.address.comp) : '') + ' — ' + esc(o.address.bairro);
   html += '</div>';
-  html += '<button class="btn btn-green btn-block" style="margin-top:14px" onclick="sendOrderWaById(\'' + o.id + '\')">📲 Enviar pedido no WhatsApp da loja</button>';
+  html += '<button class="btn btn-green btn-block" style="margin-top:14px" onclick="sendOrderWaById(\'' + o.id + '\')">Enviar pedido no WhatsApp da loja</button>';
   html += '<p style="font-size:12.5px;color:#64748b;line-height:1.5;margin-top:8px">Toque no botão acima para o restaurante receber seu pedido no WhatsApp. O restaurante confirma o pedido por lá.</p>';
-  html += '<button class="btn btn-outline btn-block" style="margin-top:8px" onclick="repeatOrder(\'' + o.id + '\')">🔁 Repetir este pedido</button>';
+  html += '<button class="btn btn-outline btn-block" style="margin-top:8px" onclick="repeatOrder(\'' + o.id + '\')">Repetir este pedido</button>';
   html += '<button class="btn btn-outline btn-block" style="margin-top:8px" onclick="showMyOrders()">Ver meus pedidos</button>';
   html += '<button class="btn btn-outline btn-block" style="margin-top:8px" onclick="render()">Voltar ao cardápio</button></div>';
   $('#app').innerHTML = html;
@@ -670,8 +680,8 @@ function showMyOrders() {
   var spent = DB.orders.filter(function (o) { return o.status !== 'cancelado'; }).reduce(function (s, o) { return s + o.total; }, 0);
   var points = Math.floor(spent / 10);
   var html = '<div class="topnav"><button class="btn btn-outline" onclick="render()">← Cardápio</button></div>';
-  html += '<div class="status-card" style="margin-top:12px"><h2>⭐ Seus pontos de fidelidade</h2><div style="font-size:15px;margin-top:6px">Você tem <b>' + points + ' ponto' + (points === 1 ? '' : 's') + '</b></div><div style="font-size:13px;color:#64748b;margin-top:4px;line-height:1.5">A cada R$ 10 em pedidos você ganha 1 ponto. Seus pedidos somam ' + money(spent) + '.</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px">Demonstração — os pontos são calculados dos pedidos feitos neste navegador.</div></div>';
-  html += '<div class="section"><h2>📦 Meus pedidos</h2></div>';
+  html += '<div class="status-card" style="margin-top:12px"><h2>Seus pontos de fidelidade</h2><div style="font-size:15px;margin-top:6px">Você tem <b>' + points + ' ponto' + (points === 1 ? '' : 's') + '</b></div><div style="font-size:13px;color:#64748b;margin-top:4px;line-height:1.5">A cada R$ 10 em pedidos você ganha 1 ponto. Seus pedidos somam ' + money(spent) + '.</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px">Demonstração — os pontos são calculados dos pedidos feitos neste navegador.</div></div>';
+  html += '<div class="section"><h2>Meus pedidos</h2></div>';
   if (!DB.orders.length) html += '<div class="empty">Você ainda não fez nenhum pedido.<br>Que tal começar agora?</div>';
   DB.orders.forEach(function (o) {
     var m = statusMeta(o.status);
@@ -686,13 +696,13 @@ function showMyOrders() {
 function showRobot() {
   robotMsgs = [];
   var html = '<div class="topnav"><button class="btn btn-outline" onclick="render()">← Cardápio</button></div>';
-  html += '<div class="robot"><h2 style="font-size:18px">🤖 Atendente virtual — demonstração</h2>';
+  html += '<div class="robot"><h2 style="font-size:18px">Atendente virtual — demonstração</h2>';
   html += '<p style="font-size:13.5px;color:#64748b;line-height:1.5;margin-top:6px">No Anota AI de verdade, este robô atende no WhatsApp da loja: responde na hora, envia o cardápio, informa taxa e horário, e recupera quem desistiu do pedido. Aqui você pode conversar com a demonstração — toque nas opções:</p>';
   html += '<div id="robotChat"></div>';
   html += '<div id="robotQuick" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div>';
   html += '<button class="btn btn-red btn-block" style="margin-top:14px" onclick="render()">Ver o cardápio</button></div>';
   $('#app').innerHTML = html;
-  robotSay('bot', 'Olá! Seja bem-vindo(a) ao ' + esc(store.name) + '! 😊 Como posso te ajudar?');
+  robotSay('bot', 'Olá! Seja bem-vindo(a) ao ' + esc(store.name) + '! Como posso te ajudar?');
   robotMainMenu();
   window.scrollTo(0, 0);
 }
@@ -709,16 +719,16 @@ function robotQuick(btns) {
   q.innerHTML = btns.map(function (b) { return '<button class="btn btn-outline" style="font-size:13px;padding:9px 12px" onclick="robotAction(\'' + b[1] + '\')">' + b[0] + '</button>'; }).join('');
 }
 function robotMainMenu() {
-  robotQuick([['Ver sugestões 🍽️', 'sugestoes'], ['Tempo de entrega ⏱️', 'tempo'], ['Taxa de entrega 🛵', 'taxa'], ['Pagamento 💳', 'pagamento'], ['Endereço 📍', 'endereco'], ['Horário 🕐', 'horario']]);
+  robotQuick([['Ver sugestões', 'sugestoes'], ['Tempo de entrega', 'tempo'], ['Taxa de entrega', 'taxa'], ['Pagamento', 'pagamento'], ['Endereço', 'endereco'], ['Horário', 'horario']]);
 }
 function robotAfter() {
-  robotQuick([['Ver sugestões 🍽️', 'sugestoes'], ['Finalizar pedido 🛒', 'finalizar'], ['Outra dúvida ❓', 'menu'], ['Falar com atendente 💬', 'atendente'], ['Voltar ao cardápio', 'voltar']]);
+  robotQuick([['Ver sugestões', 'sugestoes'], ['Finalizar pedido', 'finalizar'], ['Outra dúvida', 'menu'], ['Falar com atendente', 'atendente'], ['Voltar ao cardápio', 'voltar']]);
 }
 function robotShowSuggestions() {
   var sug = ['x-tudo', 'pizza-calabresa', 'acai-500'].map(function (id) { return itemById(id); }).filter(Boolean);
   var lines = sug.map(function (it) { return '• <b>' + esc(it.name) + '</b> — ' + money(it.price); }).join('<br>');
   robotSay('bot', 'Os mais pedidos aqui são:<br>' + lines + '<br>Qual você quer? É só tocar!');
-  robotQuick(sug.map(function (it) { return [it.name + ' — ' + money(it.price), 'pick:' + it.id]; }).concat([['Tempo de entrega ⏱️', 'tempo'], ['Pagamento 💳', 'pagamento']]));
+  robotQuick(sug.map(function (it) { return [it.name + ' — ' + money(it.price), 'pick:' + it.id]; }).concat([['Tempo de entrega', 'tempo'], ['Pagamento', 'pagamento']]));
 }
 function robotAction(a) {
   if (a === 'voltar') { render(); return; }
@@ -728,26 +738,26 @@ function robotAction(a) {
     var it = itemById(a.slice(5)); if (!it) return;
     robotSay('me', 'Quero 1x ' + esc(it.name) + '!');
     quickAdd(it.id);
-    robotSay('bot', 'Pronto! Adicionei <b>1x ' + esc(it.name) + ' (' + money(it.price) + ')</b> na sua sacola 🛒 Quer mais alguma coisa?');
-    robotQuick([['Ver mais sugestões 🍽️', 'sugestoes'], ['Finalizar pedido 🛒', 'finalizar'], ['Tempo de entrega ⏱️', 'tempo'], ['Pagamento 💳', 'pagamento']]);
+    robotSay('bot', 'Pronto! Adicionei <b>1x ' + esc(it.name) + ' (' + money(it.price) + ')</b> na sua sacola. Quer mais alguma coisa?');
+    robotQuick([['Ver mais sugestões', 'sugestoes'], ['Finalizar pedido', 'finalizar'], ['Tempo de entrega', 'tempo'], ['Pagamento', 'pagamento']]);
     return;
   }
   if (a === 'finalizar') {
-    if (!cart.length) { robotSay('bot', 'Sua sacola ainda está vazia 😊 Escolhe um item das sugestões primeiro!'); robotShowSuggestions(); return; }
+    if (!cart.length) { robotSay('bot', 'Sua sacola ainda está vazia. Escolhe um item das sugestões primeiro!'); robotShowSuggestions(); return; }
     robotSay('me', 'Quero finalizar meu pedido!');
-    robotSay('bot', 'Perfeito! Abrindo sua sacola para confirmar... 🛒');
+    robotSay('bot', 'Perfeito! Abrindo sua sacola para confirmar...');
     openCart();
     return;
   }
   if (a === 'tempo') {
     robotSay('me', 'Qual o tempo de entrega?');
-    robotSay('bot', 'O tempo de entrega é de <b>' + esc(store.deliveryTime) + '</b> na região. Pedindo agora, chega rapidinho! 🛵');
+    robotSay('bot', 'O tempo de entrega é de <b>' + esc(store.deliveryTime) + '</b> na região. Pedindo agora, chega rapidinho!');
     robotAfter(); return;
   }
   if (a === 'taxa') {
     robotSay('me', 'Qual a taxa de entrega?');
     var fees = store.deliveryFees.map(function (f) { return esc(f.bairro) + ' ' + money(f.fee); }).join(' · ');
-    robotSay('bot', 'A taxa depende do bairro: ' + fees + '. Acima de ' + money(store.freeDeliveryAbove) + ' a entrega é <b>GRÁTIS</b>! 🛵');
+    robotSay('bot', 'A taxa depende do bairro: ' + fees + '. Acima de ' + money(store.freeDeliveryAbove) + ' a entrega é <b>GRÁTIS</b>!');
     robotAfter(); return;
   }
   if (a === 'pagamento') {
@@ -756,12 +766,12 @@ function robotAction(a) {
     if (store.paymentMethods.pix) pays.push('Pix online');
     if (store.paymentMethods.cardDelivery) pays.push('Cartão na entrega');
     if (store.paymentMethods.cashDelivery) pays.push('Dinheiro na entrega');
-    robotSay('bot', 'Aceitamos: <b>' + pays.join(' · ') + '</b> 💳');
+    robotSay('bot', 'Aceitamos: <b>' + pays.join(' · ') + '</b>');
     robotAfter(); return;
   }
   if (a === 'endereco') {
     robotSay('me', 'Onde vocês ficam?');
-    robotSay('bot', 'A gente fica na <b>' + esc(store.address) + '</b> 📍 Pode pedir pelo site ou retirar no balcão!');
+    robotSay('bot', 'A gente fica na <b>' + esc(store.address) + '</b> Pode pedir pelo site ou retirar no balcão!');
     robotAfter(); return;
   }
   if (a === 'horario') {
@@ -769,11 +779,11 @@ function robotAction(a) {
     var st = AnitaClone.isOpen(store);
     var days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     var h = store.hours[new Date().getDay()];
-    robotSay('bot', '<b>' + esc(st.label) + '</b> 🕐 Hoje (' + days[new Date().getDay()] + '): ' + (h ? h.open + '–' + h.close : 'fechado') + '.');
+    robotSay('bot', '<b>' + esc(st.label) + '</b> Hoje (' + days[new Date().getDay()] + '): ' + (h ? h.open + '–' + h.close : 'fechado') + '.');
     robotAfter(); return;
   }
   if (a === 'atendente') {
-    robotSay('bot', 'Claro! Fala com a gente no WhatsApp 👉 <a href="https://wa.me/' + store.whatsapp + '" target="_blank" style="color:#e63946;font-weight:700">Chamar no WhatsApp</a> 💬');
+    robotSay('bot', 'Claro! Fala com a gente no WhatsApp <a href="https://wa.me/' + store.whatsapp + '" target="_blank" style="color:#e63946;font-weight:700">Chamar no WhatsApp</a>');
     robotAfter(); return;
   }
 }

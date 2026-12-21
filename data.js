@@ -27,6 +27,7 @@
         sounds: true, printOnNewOrder: false, robotEnabled: true, voiceAnnounce: true,
         pixKey: '', pixKeyType: 'aleatoria', ifoodUrl: '', // chave Pix real da loja (o Pix do pedido é gerado com ela) + link do iFood (só referência — não há importação automática)
         primaryColor: '#2e7d32',
+        coverImg: 'img_057.jpg',
         welcomeMsg: 'Olá! Seja bem-vindo(a) ao Sabor da Casa! Faça seu pedido por aqui 👇',
         closedMsg: 'No momento estamos fechados. Volte no nosso horário de funcionamento!',
         minOrder: 25,
